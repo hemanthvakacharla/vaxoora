@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "engines": { "node": ">=20" },
   "description": "Vaxoora — the AI-native agile delivery suite (Jira/Rally/ADO alternative): native ALM (epics→tests), boards, sprints, releases, a GitHub-link repo module, and a 98% verification gate.",
   "scripts": {
     "setup": "python3 setup/setup.py",

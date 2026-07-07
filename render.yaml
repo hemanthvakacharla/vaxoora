@@ -1,0 +1,38 @@
+# Render Blueprint — deploys the full Vaxoora app (Express + better-sqlite3).
+# Deploy: https://render.com → New → Blueprint → connect hemanthvakacharla/vaxoora.
+# After the first deploy, set the secret keys (sync:false below) in the service's Environment tab.
+services:
+  - type: web
+    name: vaxoora
+    runtime: node
+    plan: free              # free = ephemeral filesystem: the SQLite DB resets on restart/redeploy
+                            # and the service sleeps after inactivity. See DEPLOY.md to make data persist.
+    branch: main
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /       # public landing page (before the auth gate) — no DB/auth needed
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: AUTH_ENABLED
+        value: "true"
+      - key: LLM_PROVIDER    # anthropic | openai | deepseek (switchable in the UI too)
+        value: anthropic
+      - key: ANTHROPIC_API_KEY
+        sync: false          # set in the dashboard (secret); app boots fine without it — AI calls just error until set
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false
+
+    # --- Persist data across restarts/deploys (requires a paid instance; disks aren't on free) ---
+    # 1. change `plan: free` to `plan: starter`
+    # 2. uncomment the disk below
+    # 3. add an env var:  - key: DB_PATH   value: /var/data/delivery-brain.db
+    # disk:
+    #   name: vaxoora-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
