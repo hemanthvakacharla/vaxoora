@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "delivery-brain",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["start"],
+      "cwd": "delivery-brain",
+      "port": 3000
+    }
+  ]
+}

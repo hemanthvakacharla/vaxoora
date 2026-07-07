@@ -1,0 +1,1878 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Vaxoora</title>
+<style>
+  /* Apple-style design system — light, clean, SF typography. Token names preserved so every view inherits. */
+  :root{
+    --bg:#fbfbfd; --bg2:#f5f5f7; --card:#ffffff; --card2:#ffffff; --inset:#f5f5f7;
+    --line:rgba(0,0,0,.08); --line2:rgba(0,0,0,.16);
+    --fg:#1d1d1f; --dim:#6e6e73; --mute:#86868b;
+    --green:#34c759; --yellow:#ff9500; --red:#ff3b30;
+    --accent:#0071e3; --accent2:#0077ed; --grad:linear-gradient(120deg,var(--accent),var(--accent2));
+    --glow:rgba(0,113,227,.18); --shadow:0 4px 22px rgba(0,0,0,.05);
+    --mono:"SF Mono",ui-monospace,Menlo,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif;
+    --ease:cubic-bezier(.28,.11,.32,1);
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; color:var(--fg); font:15px/1.5 var(--sans); -webkit-font-smoothing:antialiased; min-height:100vh; background:var(--bg); }
+  ::selection{ background:var(--accent); color:#fff; }
+  :focus-visible{ outline:2px solid var(--accent); outline-offset:2px; border-radius:8px; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding:12px 24px;
+    border-bottom:1px solid var(--line); position:sticky; top:0; background:rgba(251,251,253,.8);
+    backdrop-filter:blur(20px) saturate(1.8); -webkit-backdrop-filter:blur(20px) saturate(1.8); z-index:20; }
+  h1 { margin:0; font-size:17px; font-weight:600; letter-spacing:-.02em; display:flex; align-items:center; gap:11px; }
+  h1 .logo { width:27px; height:27px; border-radius:8px; background:var(--grad); display:inline-flex; align-items:center; justify-content:center; font-size:14px; color:#fff; flex:none; }
+  h1 .brand { color:var(--fg); }
+  h1 span.sub { color:var(--mute); font-weight:400; font-size:12px; letter-spacing:0; }
+  .vpill { font:600 11px var(--sans); color:var(--accent); background:rgba(0,113,227,.1); border-radius:20px; padding:3px 10px; }
+  .modeseg { display:inline-flex; background:var(--bg2); border-radius:20px; padding:2px; }
+  .modeseg a { cursor:pointer; font:600 12px var(--sans); padding:4px 12px; border-radius:16px; color:var(--dim); user-select:none; }
+  .modeseg a.on { background:#fff; color:var(--fg); box-shadow:0 1px 4px rgba(0,0,0,.15); }
+  .tierbadge { font:600 10px var(--sans); border-radius:10px; padding:2px 8px; letter-spacing:.03em; text-transform:uppercase; }
+  .t-executive { color:var(--accent); background:rgba(0,113,227,.1); }
+  .t-engineering { color:#5e5ce6; background:rgba(94,92,230,.1); }
+  .t-automation { color:var(--dim); background:rgba(0,0,0,.06); }
+  .evtchip { font:500 10px var(--mono); color:var(--dim); background:var(--bg2); border-radius:6px; padding:1px 6px; margin:1px; display:inline-block; }
+  .humanpill { font:600 10px var(--sans); color:#b25000; background:rgba(255,149,0,.14); border-radius:10px; padding:1px 8px; }
+  .kboard { display:flex; gap:12px; overflow-x:auto; padding:4px 2px 12px; align-items:flex-start; }
+  .kcol { flex:0 0 240px; background:var(--bg2); border-radius:14px; padding:10px; min-height:120px; }
+  .kcolhead { font:600 12px var(--sans); text-transform:uppercase; letter-spacing:.06em; color:var(--mute); padding:2px 4px 8px; }
+  .kcard { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px; margin-bottom:8px; cursor:grab; box-shadow:0 1px 3px rgba(0,0,0,.06); transition:transform .15s var(--ease), box-shadow .15s ease; }
+  .kcard:hover { transform:translateY(-1px); box-shadow:0 4px 14px rgba(0,0,0,.1); }
+  .kcard:active { cursor:grabbing; }
+  #layout { display:flex; min-height:calc(100vh - 60px); }
+  nav { width:200px; flex:none; border-right:1px solid var(--line); padding:18px 12px; }
+  nav a { display:flex; align-items:center; gap:10px; padding:8px 12px; border-radius:10px; color:var(--fg); text-decoration:none; font-size:13.5px; margin:2px 0; cursor:pointer; transition:background .18s var(--ease),color .18s; }
+  nav a::before { content:attr(data-ic); font-size:15px; width:18px; text-align:center; opacity:.9; }
+  nav a.active { background:rgba(0,113,227,.1); color:var(--accent); font-weight:600; }
+  nav a:hover { background:rgba(0,0,0,.05); }
+  /* collapsible nav sections + board type tree */
+  .navsec { margin:6px 0 0; }
+  .navhd { display:flex; align-items:center; gap:8px; padding:6px 12px; font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:var(--dim); font-weight:600; cursor:pointer; user-select:none; border-radius:8px; }
+  .navhd:hover { background:rgba(0,0,0,.04); }
+  .navhd .chev { margin-left:auto; font-size:10px; opacity:.7; transition:transform .18s var(--ease); }
+  .navsec.collapsed .navhd .chev { transform:rotate(-90deg); }
+  .navsec.collapsed .navbody { display:none; }
+  .navsec .subhd { font-size:9.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); padding:8px 12px 2px; opacity:.75; }
+  nav a.small { font-size:12.5px; padding:6px 10px; margin:1px 0; }
+  nav a.small::before { font-size:13px; width:16px; }
+  nav a.tsel { background:rgba(0,113,227,.12); color:var(--accent); font-weight:600; }
+  #main { flex:1; padding:26px 30px; max-width:1260px; min-width:0; }
+  .vin{ animation:vin .5s var(--ease); }
+  @keyframes vin{ from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:none} }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:20px; margin-bottom:16px; box-shadow:var(--shadow); }
+  .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(172px,1fr)); gap:14px; margin-bottom:4px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:17px 19px; overflow:hidden; box-shadow:var(--shadow); transition:transform .2s var(--ease),box-shadow .2s; }
+  .stat:hover { transform:translateY(-2px); box-shadow:0 8px 28px rgba(0,0,0,.08); }
+  .stat .n { font-size:30px; font-weight:700; line-height:1.12; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+  .stat .l { color:var(--mute); font-size:11px; text-transform:uppercase; letter-spacing:.07em; margin-top:5px; font-weight:600; }
+  textarea { width:100%; min-height:180px; background:var(--card); color:var(--fg); border:1px solid var(--line2); border-radius:12px; padding:12px; font:13px/1.5 var(--mono); resize:vertical; }
+  input,select,button { font:14px var(--sans); }
+  input,select { background:var(--card); color:var(--fg); border:1px solid var(--line2); border-radius:12px; padding:9px 12px; transition:border-color .18s,box-shadow .18s; }
+  input:focus,select:focus,textarea:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--glow); }
+  .fl { display:block; font-size:12px; color:var(--dim); margin-bottom:2px; }
+  #modalCard textarea { min-height:0; font:13px/1.5 var(--sans); }
+  button { background:var(--accent); color:#fff; border:0; border-radius:980px; padding:9px 18px; cursor:pointer; font-weight:500; letter-spacing:-.01em; transition:background .2s,opacity .18s,transform .16s var(--ease); }
+  button:hover { background:var(--accent2); }
+  button:disabled { opacity:.5; cursor:wait; }
+  button.ghost { background:transparent; border:1px solid var(--line2); color:var(--accent); padding:6px 14px; font-size:13px; }
+  button.ghost:hover { background:rgba(0,113,227,.06); border-color:var(--accent); }
+  .row { display:flex; gap:10px; align-items:center; margin:10px 0; flex-wrap:wrap; }
+  h2 { font-size:19px; letter-spacing:-.022em; color:var(--fg); margin:28px 0 12px; font-weight:700; display:flex; align-items:center; gap:9px; }
+  h2:first-child { margin-top:0; }
+  .item { border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:8px 0; background:var(--bg2); transition:border-color .18s; }
+  .item:hover { border-color:var(--line2); }
+  .item .meta { color:var(--dim); font-size:12px; margin-top:4px; }
+  .badge { display:inline-block; font-size:10.5px; font-weight:600; padding:2px 9px; border-radius:20px; margin-left:6px; letter-spacing:.02em; }
+  .auto { background:rgba(52,199,89,.13); color:#248a3d; }
+  .flagged { background:rgba(255,149,0,.14); color:#b25000; }
+  .review { background:rgba(255,59,48,.11); color:#d70015; }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; }
+  .green{background:var(--green);color:var(--green)} .yellow{background:var(--yellow);color:var(--yellow)} .red{background:var(--red);color:var(--red)}
+  .cgreen{color:#248a3d} .cyellow{color:#b25000} .cred{color:#d70015}
+  .jira { font:12px/1.45 var(--mono); white-space:pre-wrap; background:var(--inset); border:1px solid var(--line); border-radius:10px; padding:10px; margin-top:6px; color:var(--dim); }
+  .err { color:#d70015; }
+  .empty { color:var(--mute); font-size:13px; }
+  .tablewrap { overflow-x:auto; border-radius:12px; border:1px solid var(--line); }
+  .card .tablewrap { border:0; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:left; color:var(--mute); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.06em; padding:9px 12px; border-bottom:1px solid var(--line); }
+  td { padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:middle; font-variant-numeric:tabular-nums; }
+  tbody tr { transition:background .14s; }
+  tbody tr:hover { background:rgba(0,0,0,.025); }
+  tr:last-child td { border-bottom:0; }
+  .md h3,.md h4 { margin:14px 0 5px; font-size:14px; letter-spacing:-.01em; }
+  .md p { margin:7px 0; color:var(--dim); } .md ul { margin:7px 0; padding-left:20px; color:var(--dim); }
+  .md code { background:var(--inset); border:1px solid var(--line); border-radius:5px; padding:1px 5px; font-size:12px; font-family:var(--mono); }
+  code { font-family:var(--mono); background:var(--inset); border:1px solid var(--line); border-radius:5px; padding:1px 5px; font-size:.9em; }
+  @keyframes grow { from { width:0 } }
+  .pbar > div { animation:grow .7s var(--ease); }
+  @media (prefers-reduced-motion:reduce){ *{animation:none!important; transition:none!important} }
+  /* hamburger: hidden on desktop, shown on small screens */
+  #hamburger { display:none; background:none; border:0; color:var(--fg); cursor:pointer; padding:4px; margin-right:2px; border-radius:8px; }
+  #hamburger:hover { background:rgba(0,0,0,.06); }
+  #navBackdrop { display:none; }
+  @media (max-width:760px){
+    #hamburger { display:inline-flex; align-items:center; }
+    #main { padding:20px; }
+    /* off-canvas drawer: nav slides in from the left over a backdrop */
+    nav { position:fixed; top:60px; bottom:0; left:0; z-index:60; width:260px; background:var(--bg); border-right:1px solid var(--line);
+          overflow-y:auto; transform:translateX(-100%); transition:transform .22s var(--ease); box-shadow:2px 0 18px rgba(0,0,0,.12); }
+    #layout.navopen nav { transform:translateX(0); }
+    #layout.navopen #navBackdrop { display:block; position:fixed; inset:60px 0 0 0; z-index:55; background:rgba(0,0,0,.35); backdrop-filter:blur(2px); }
+  }
+  /* ---------- ⌘K palette + AI assistant (global overlays) ---------- */
+  .kbd-hint{ font:600 11px var(--mono); color:var(--dim); background:var(--inset); border:1px solid var(--line); border-radius:6px; padding:2px 7px; cursor:pointer; letter-spacing:.02em; }
+  .kbd-hint:hover{ color:var(--accent); border-color:var(--accent); }
+  #cmdk{ display:none; position:fixed; inset:0; z-index:110; background:rgba(0,0,0,.3); backdrop-filter:blur(8px); align-items:flex-start; justify-content:center; padding-top:12vh; }
+  #cmdk.open{ display:flex; }
+  #cmdkCard{ width:560px; max-width:92vw; max-height:70vh; display:flex; flex-direction:column; overflow:hidden; animation:vin .2s var(--ease); box-shadow:0 24px 60px rgba(0,0,0,.2); }
+  #cmdkInput{ width:100%; font-size:16px; padding:13px 16px; border-radius:0; border:0; border-bottom:1px solid var(--line); }
+  #cmdkInput:focus{ box-shadow:none; border-color:var(--line); }
+  #cmdkList{ overflow-y:auto; padding:6px; }
+  .cmdk-row{ display:flex; align-items:center; gap:11px; padding:9px 12px; border-radius:9px; cursor:pointer; font-size:14px; }
+  .cmdk-row .ic{ width:20px; text-align:center; font-size:15px; flex:none; }
+  .cmdk-row .sub{ margin-left:auto; color:var(--mute); font:11px var(--sans); }
+  .cmdk-row.sel{ background:rgba(0,113,227,.1); color:var(--accent); }
+  .ai-fab{ position:fixed; right:22px; bottom:22px; z-index:105; width:54px; height:54px; border-radius:50%; padding:0; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 24px rgba(0,113,227,.35); }
+  #aiPanel{ display:none; position:fixed; right:22px; bottom:86px; z-index:106; width:360px; max-width:92vw; max-height:70vh; flex-direction:column; overflow:hidden; padding:0; animation:vin .2s var(--ease); box-shadow:0 24px 60px rgba(0,0,0,.18); }
+  #aiPanel.open{ display:flex; }
+  .ai-head{ display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid var(--line); font-weight:600; }
+  .ai-head .x{ margin-left:auto; cursor:pointer; color:var(--dim); background:none; border:0; box-shadow:none; padding:2px 6px; font-size:16px; }
+  #aiMsgs{ flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:10px; }
+  .ai-msg{ max-width:88%; padding:9px 12px; border-radius:14px; font-size:13.5px; line-height:1.5; }
+  .ai-msg.user{ align-self:flex-end; background:var(--accent); color:#fff; }
+  .ai-msg.bot{ align-self:flex-start; background:var(--bg2); }
+  .ai-chips{ display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
+  .ai-chip{ font:11px var(--mono); background:var(--inset); border:1px solid var(--line); border-radius:20px; padding:1px 8px; color:var(--dim); }
+  .ai-conf{ margin-top:6px; font:11px var(--sans); color:var(--mute); }
+  .ai-in{ display:flex; gap:8px; padding:12px; border-top:1px solid var(--line); }
+  .ai-in input{ flex:1; }
+  .ai-in button{ padding:9px 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1><button id="hamburger" onclick="toggleSidebar()" aria-label="Toggle menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke-linecap="round"/></svg></button><span class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><path d="M4 15c3-9 5-9 8 0s5 9 8 0" stroke-linecap="round"/></svg></span><span class="brand">Vaxoora</span> <span class="sub">product delivery suite</span> <span class="vpill" id="vpill">v…</span> <span class="kbd-hint" onclick="openPalette()" title="Command palette" role="button" tabindex="0">⌘K</span></h1>
+  <div class="row" style="margin:0">
+    <span class="modeseg" id="modeseg" title="Core = the agile delivery suite (backlog, boards, sprints, releases, traceability) · Full Suite = all of Core plus the autonomous AI delivery org (agents, orchestration, governance)">
+      <a id="mode_v1" onclick="setMode('v1')">Core</a><a id="mode_v2" onclick="setMode('v2')">Full Suite</a>
+    </span>
+    <label style="color:var(--dim);font-size:13px">AI</label>
+    <select id="llmProvider" onchange="setLlmProvider(this.value)" title="Which AI provider powers analysis, reports & agents"></select>
+    <label style="color:var(--dim);font-size:13px">Project</label>
+    <select id="project" onchange="switchProject(this.value)"></select>
+    <button class="ghost" onclick="newProject()">+ new project</button>
+  </div>
+</header>
+<div id="layout">
+  <div id="navBackdrop" onclick="closeSidebar()"></div>
+  <nav id="nav"></nav>
+  <div id="main"></div>
+</div>
+<!-- login overlay — only shown on 401 or when auth is enabled and unauthenticated -->
+<div id="loginOverlay" style="display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.4);backdrop-filter:blur(8px);align-items:center;justify-content:center">
+  <div class="card" style="width:340px;max-width:90vw">
+    <h1 style="font-size:16px;margin:0 0 14px"><span class="logo" style="width:23px;height:23px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><path d="M4 15c3-9 5-9 8 0s5 9 8 0" stroke-linecap="round"/></svg></span> <span class="brand">Vaxoora</span></h1>
+    <div id="li_tenant_wrap" style="display:none"><input id="li_tenant" placeholder="tenant name" style="width:100%;margin:6px 0" /></div>
+    <input id="li_email" placeholder="email" style="width:100%;margin:6px 0" />
+    <input id="li_pw" type="password" placeholder="password" style="width:100%;margin:6px 0" onkeydown="if(event.key==='Enter')submitLogin()" />
+    <button id="li_submit" onclick="submitLogin()" style="width:100%;margin:8px 0">Login</button>
+    <div class="row" style="justify-content:space-between;margin:4px 0 0">
+      <a id="li_toggle" onclick="toggleRegister()" style="cursor:pointer;color:var(--accent);font-size:13px">register a tenant</a>
+      <span id="li_err" class="err" style="font-size:13px"></span>
+    </div>
+  </div>
+</div>
+<!-- generic modal overlay (create dialog, item detail) -->
+<div id="modalOverlay" style="display:none;position:fixed;inset:0;z-index:105;background:rgba(0,0,0,.4);backdrop-filter:blur(8px);align-items:flex-start;justify-content:center;padding:6vh 12px;overflow:auto" onclick="if(event.target===this)closeModal()">
+  <div class="card" id="modalCard" style="width:520px;max-width:94vw"></div>
+</div>
+
+<!-- ⌘K command palette (global overlay) -->
+<div id="cmdk" role="dialog" aria-modal="true" aria-label="Command palette" onclick="if(event.target===this)closePalette()">
+  <div id="cmdkCard" class="card" style="padding:0">
+    <input id="cmdkInput" placeholder="Search views or ask AI…" aria-label="Command palette search" autocomplete="off" />
+    <div id="cmdkList"></div>
+  </div>
+</div>
+<!-- Floating AI assistant (global overlay) -->
+<button class="ai-fab" id="aiFab" onclick="toggleAssistant()" aria-label="Open AI assistant" title="Ask AI (grounded in your delivery data)">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><path d="M4 15c3-9 5-9 8 0s5 9 8 0" stroke-linecap="round"/></svg>
+</button>
+<div id="aiPanel" class="card" role="dialog" aria-label="AI assistant">
+  <div class="ai-head"><span class="brand">Ask AI</span><span class="sub" style="font-family:var(--mono);color:var(--mute);font-size:11px">grounded</span><button class="x" onclick="closeAssistant()" aria-label="Close assistant">✕</button></div>
+  <div id="aiMsgs"><div class="ai-msg bot">Ask about delivery, risk, releases, sprints, quality, scope, DORA, registers or traceability — grounded in this project's data. Or ask how to do something (e.g. “how do I plan a release?”) and I'll point you to the right view.</div></div>
+  <div class="ai-in"><input id="aiInput" placeholder="Ask a question…" aria-label="Ask the AI assistant" autocomplete="off" onkeydown="if(event.key==='Enter')sendChat()" /><button onclick="sendChat()">Send</button></div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// auth token header — empty when no token (auth disabled path unchanged)
+const authHeader = () => { const t = localStorage.getItem("db_token"); return t ? { Authorization: "Bearer " + t } : {}; };
+const api = async (path, body) => {
+  const opts = { headers: { ...authHeader() } };
+  if (body) { opts.method = "POST"; opts.headers["content-type"] = "application/json"; opts.body = JSON.stringify(body); }
+  const r = await fetch(path, opts);
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) { showLogin(); throw new Error(j.error || "authentication required"); }
+  if (!r.ok) throw new Error(j.error || "HTTP " + r.status);
+  return j;
+};
+const bandClass = (b) => b === "auto" ? "auto" : b === "flagged" ? "flagged" : "review";
+const bandLabel = (b) => b === "auto" ? "✅ 98%+" : b === "flagged" ? "⚠️ verify" : "❓ review";
+
+// ---------- minimal markdown ----------
+function md(text) {
+  const lines = String(text).split("\n");
+  let html = "", inList = false;
+  const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>");
+  for (const ln of lines) {
+    const li = ln.match(/^\s*[-*]\s+(.*)/), h = ln.match(/^(#{1,4})\s+(.*)/);
+    if (li) { if (!inList) { html += "<ul>"; inList = true; } html += `<li>${inline(li[1])}</li>`; continue; }
+    if (inList) { html += "</ul>"; inList = false; }
+    if (h) html += `<${h[1].length<=2?"h3":"h4"}>${inline(h[2])}</${h[1].length<=2?"h3":"h4"}>`;
+    else if (ln.trim()) html += `<p>${inline(ln)}</p>`;
+  }
+  if (inList) html += "</ul>";
+  return `<div class="md">${html}</div>`;
+}
+
+// ---------- router ----------
+const VIEWS = { dashboard:"Dashboard", board:"Boards", repos:"Repos", agents:"AI Agents", governance:"Governance", git:"Git Governance", help:"Help", work:"Work Items", comments:"Story Comments", connectors:"Connectors", sync:"Sync", releases:"Releases", traceability:"Traceability", sprintHealth:"Sprint Health", reports:"Status Reports", executive:"Executive", meeting:"Meeting", orchestrator:"Orchestrator", backup:"Backup", plugins:"Plugins", scope:"Scope", registers:"Registers", analyzer:"Analyzer", projects:"Projects", risk:"Risk & Forecast", quality:"Quality" };
+const ICONS = { dashboard:"📊", board:"🗂️", repos:"🐙", agents:"🤖", governance:"🏛️", git:"🔧", help:"❓", work:"🧾", comments:"💬", connectors:"🔌", sync:"🔄", releases:"🚀", traceability:"🔗", sprintHealth:"🏃", reports:"📈", executive:"📑", meeting:"🗓️", orchestrator:"🧠", backup:"💾", plugins:"🧩", scope:"🛡️", registers:"📇", analyzer:"🧪", projects:"🗄️", risk:"⚠️", quality:"🩺" };
+// Full-Suite-only views: the enterprise + AI delivery org. Hidden in Core mode.
+// Core = the existing delivery platform. Full Suite = all of Core + these.
+const V2_ONLY = new Set(["agents","orchestrator","governance","git","executive","meeting","backup","plugins"]);
+let mode = localStorage.getItem("edos_mode") || "v2";
+const visibleView = ([k]) => mode === "v2" || !V2_ONLY.has(k);
+let currentView = "dashboard";
+const RENDER = { dashboard:renderDashboard, board:renderBoard, repos:renderRepos, agents:renderAgents, governance:renderGovernance, git:renderGitGov, help:renderHelp, work:renderWork, comments:renderComments, connectors:renderConnectors, sync:renderSync, releases:renderReleases, traceability:renderTraceability, sprintHealth:renderSprintHealth, reports:renderReports, executive:renderExecutive, meeting:renderMeeting, orchestrator:renderOrchestrator, backup:renderBackup, plugins:renderPlugins, scope:renderScope, registers:renderRegisters, analyzer:renderAnalyzer, projects:renderProjects, risk:renderRisk, quality:renderQuality };
+function setMode(m) {
+  mode = m; localStorage.setItem("edos_mode", m);
+  $("mode_v1").className = m === "v1" ? "on" : "";
+  $("mode_v2").className = m === "v2" ? "on" : "";
+  if (!visibleView([currentView])) currentView = "dashboard"; // leaving V2 hides agents view
+  nav(currentView);
+}
+// Sidebar: Dashboard + a collapsible Boards type-tree + grouped sections. Intuitive over one flat list.
+const NAV_SECTIONS = [
+  { id:"plan",    title:"Plan",        views:["releases","work","comments"] },
+  { id:"code",    title:"Code",        views:["repos","git"] },
+  { id:"track",   title:"Track",       views:["traceability","sprintHealth","reports","risk","quality"] },
+  { id:"govern",  title:"Govern",      views:["governance","scope","registers"] },
+  { id:"ai",      title:"AI & reports",views:["agents","orchestrator","executive","meeting","analyzer"] },
+  { id:"connect", title:"Connect",     views:["connectors","sync"] },
+  { id:"admin",   title:"Admin",       views:["projects","backup","plugins","help"] },
+];
+const BOARD_TIERS = [
+  { label:"Portfolio", types:["portfolio","program","product","project"] },
+  { label:"Backlog",   types:["epic","capability","feature","story","task","subtask","spike"] },
+  { label:"Issues",    types:["bug","technical_debt","improvement","risk","issue"] },
+  { label:"Test",      types:["test_plan","test_suite","test_case"] },
+  { label:"Release",   types:["release","deployment","production_validation"] },
+];
+let navCollapsed = JSON.parse(localStorage.getItem("nav_collapsed") || '{"boards":true}');
+function toggleNavSec(id){ navCollapsed[id] = !navCollapsed[id]; localStorage.setItem("nav_collapsed", JSON.stringify(navCollapsed)); renderSidebar(); }
+function openBoard(t){ boardType = t; if (navCollapsed.boards){ navCollapsed.boards=false; localStorage.setItem("nav_collapsed", JSON.stringify(navCollapsed)); } nav("board"); }
+
+// Off-canvas sidebar (small screens): hamburger toggles a drawer; a nav choice or backdrop closes it.
+function toggleSidebar(){ const open = $("layout").classList.toggle("navopen"); $("hamburger")?.setAttribute("aria-expanded", open ? "true" : "false"); }
+function closeSidebar(){ $("layout").classList.remove("navopen"); $("hamburger")?.setAttribute("aria-expanded", "false"); }
+
+function renderSidebar(){
+  const v = currentView;
+  if (!almTypes) api("/alm/types").then(t => { almTypes = t; renderSidebar(); }).catch(()=>{}); // icons fill in once loaded
+  const onBoard = v === "board";
+  const link = (k) => `<a class="${k===v?"active":""}" data-ic="${ICONS[k]||""}" onclick="nav('${k}')">${VIEWS[k]}</a>`;
+  const tIcon = (t) => ((almTypes||[]).find(x=>x.type===t)||{}).icon || "•";
+  // Boards section: header opens the current board, chevron collapses; children are the work types by tier.
+  const bcol = navCollapsed.boards;
+  const boardsSec = `<div class="navsec ${bcol?"collapsed":""}">
+    <div class="navhd"><span style="flex:1;display:flex;align-items:center;gap:8px" onclick="openBoard(boardType)">🗂️ Boards</span><span class="chev" onclick="toggleNavSec('boards')">▾</span></div>
+    <div class="navbody">${BOARD_TIERS.map(tier => `<div class="subhd">${tier.label}</div>${
+      tier.types.map(t => `<a class="small ${onBoard&&boardType===t?"tsel":""}" data-ic="${tIcon(t)}" onclick="openBoard('${t}')">${t.replace(/_/g," ")}</a>`).join("")
+    }`).join("")}</div>
+  </div>`;
+  const sections = NAV_SECTIONS.map(sec => {
+    const vis = sec.views.filter(k => visibleView([k]));
+    if (!vis.length) return "";
+    const col = navCollapsed[sec.id];
+    return `<div class="navsec ${col?"collapsed":""}">
+      <div class="navhd" onclick="toggleNavSec('${sec.id}')">${sec.title}<span class="chev">▾</span></div>
+      <div class="navbody">${vis.map(link).join("")}</div>
+    </div>`;
+  }).join("");
+  $("nav").innerHTML = link("dashboard") + boardsSec + sections;
+}
+function nav(v) {
+  currentView = v;
+  renderSidebar();
+  closeSidebar(); // navigating closes the mobile drawer (no-op on desktop)
+  const m = $("main");
+  m.innerHTML = `<div class="empty">Loading…</div>`;
+  RENDER[v]()
+    .then(() => { m.classList.remove("vin"); void m.offsetWidth; m.classList.add("vin"); })
+    .catch(e => { m.innerHTML = `<div class="err">Failed to load: ${esc(e.message)}</div>`; });
+}
+
+// ---------- projects (top bar) ----------
+async function loadProjects() {
+  const { projects, active } = await api("/projects");
+  $("project").innerHTML = projects.map(p => `<option value="${p.id}" ${p.id===active?.id?"selected":""}>${esc(p.name)}${p.client?" — "+esc(p.client):""}</option>`).join("");
+}
+async function switchProject(id) {
+  await api(`/projects/${id}/activate`, {});
+  await loadProjects();
+  nav(currentView); // everything is project-scoped server-side; re-fetch current view
+}
+// LLM provider selector (Claude / ChatGPT / DeepSeek). Unconfigured providers are shown but disabled.
+async function loadLlmProvider() {
+  try {
+    const s = await api("/settings/llm");
+    $("llmProvider").innerHTML = s.providers.map(p =>
+      `<option value="${p.id}" ${p.id===s.active?"selected":""} ${p.configured?"":"disabled"}>${esc(p.label)}${p.configured?"":" (no key)"}</option>`).join("");
+  } catch { /* auth not ready yet */ }
+}
+async function setLlmProvider(provider) {
+  try { const s = await api("/settings/llm", { provider }); $("llmProvider").value = s.active; }
+  catch (e) { alert(e.message); loadLlmProvider(); }
+}
+async function newProject() {
+  const name = prompt("Project name?"); if (!name) return;
+  const client = prompt("Client (optional)?") || undefined;
+  const p = await api("/projects", { name, client });
+  await switchProject(p.id);
+}
+
+// ---------- dashboard ----------
+// ponytail: status strings vary per tracker; bucket by keyword, refine if a real workflow needs it
+function bucket(status) {
+  const s = String(status||"").toLowerCase();
+  if (/done|closed|complete|resolved/.test(s)) return "Done";
+  if (/progress|doing|review|test/.test(s)) return "In Progress";
+  return "To Do";
+}
+const creepClass = (p) => p < 10 ? "cgreen" : p <= 30 ? "cyellow" : "cred";
+async function renderDashboard() {
+  const [items, creep, regs] = await Promise.all([api("/work-items"), api("/scope/creep"), api("/registers")]);
+  const buckets = { "To Do":0, "In Progress":0, "Done":0 };
+  let points = 0;
+  for (const it of items) { buckets[bucket(it.status)]++; points += it.story_points || 0; }
+  const stat = (n, l, cls="") => `<div class="stat"><div class="n ${cls}">${n}</div><div class="l">${l}</div></div>`;
+  const segs = [{v:buckets["Done"],color:"var(--green)",label:"Done"},{v:buckets["In Progress"],color:"var(--yellow)",label:"In Progress"},{v:buckets["To Do"],color:"var(--red)",label:"To Do"}];
+  $("main").innerHTML = `
+    <h2>Delivery at a glance</h2>
+    <div class="card" style="display:flex;gap:28px;align-items:center;flex-wrap:wrap">
+      ${donut(segs)}
+      <div>${legend(segs)}</div>
+      <div style="flex:1;min-width:160px;text-align:right">
+        <div style="font-size:34px;font-weight:750">${points}<span style="font-size:14px;color:var(--dim)"> pts</span></div>
+        <div class="l" style="color:var(--dim);text-transform:uppercase;font-size:11px;letter-spacing:.06em">total story points</div>
+      </div>
+    </div>
+    <div class="cards">
+      ${stat(buckets["To Do"], "To Do")}
+      ${stat(buckets["In Progress"], "In Progress")}
+      ${stat(buckets["Done"], "Done")}
+      ${stat(points, "Story Points")}
+      ${stat(creep.baseline_count, "Baseline Items")}
+      ${stat(creep.creep_pct.toFixed(0) + "%", "Scope Creep", creepClass(creep.creep_pct))}
+      ${stat(creep.grown_count, "Grown Items")}
+      ${stat(creep.out_count, "Out-of-Baseline Asks", creep.out_count ? "cyellow" : "")}
+      ${stat(regs.review.length, "Review Queue", regs.review.length ? "cred" : "")}
+    </div>
+    <h2>Registers</h2>
+    <div class="cards">
+      ${stat(regs.commitments.length, "Commitments")}
+      ${stat(regs.scope.length, "Scope Deltas")}
+      ${stat(regs.decisions.length, "Decisions")}
+      ${stat(regs.risks.length, "Risks")}
+      ${stat(regs.followups.length, "Follow-ups")}
+    </div>`;
+}
+
+// ---------- work items ----------
+let workCache = [];
+async function renderWork() {
+  workCache = await api("/work-items");
+  const statuses = [...new Set(workCache.map(w => w.status).filter(Boolean))];
+  $("main").innerHTML = `
+    <div class="row">
+      <h2 style="margin:0;flex:1">Work items (${workCache.length})</h2>
+      <select id="wfilter" onchange="drawWork()"><option value="">All statuses</option>${statuses.map(s=>`<option>${esc(s)}</option>`).join("")}</select>
+    </div>
+    <div class="card tablewrap"><table>
+      <thead><tr><th>Key</th><th>Type</th><th>Title</th><th>Status</th><th>Sprint</th><th>Assignee</th><th>Points</th></tr></thead>
+      <tbody id="wbody"></tbody></table></div>
+    <div class="card">
+      <h2>Ingest Excel</h2>
+      <div class="row">
+        <input id="xpath" value="demo/loyalty-stories.xlsx" style="flex:1;min-width:220px" placeholder="server-side file path" />
+        <button onclick="ingest()">Ingest</button>
+      </div>
+      <div id="xout" class="empty"></div>
+    </div>`;
+  drawWork();
+}
+function drawWork() {
+  const f = $("wfilter").value;
+  const rows = workCache.filter(w => !f || w.status === f);
+  $("wbody").innerHTML = rows.map(w => `<tr>
+    <td>${esc(w.external_key)}</td><td>${esc(w.type)}</td><td>${esc(w.title)}</td>
+    <td>${esc(w.status)}</td><td>${esc(w.sprint)}</td><td>${esc(w.assignee)}</td><td>${w.story_points ?? ""}</td>
+  </tr>`).join("") || `<tr><td colspan="7" class="empty">no work items</td></tr>`;
+}
+async function ingest() {
+  $("xout").textContent = "Ingesting…";
+  try {
+    const r = await api("/ingest/excel", { path: $("xpath").value.trim() });
+    $("xout").innerHTML = `Imported <b>${r.imported}</b> — added: ${r.added.map(esc).join(", ") || "none"} · changed: ${r.changed.map(esc).join(", ") || "none"}`;
+    workCache = await api("/work-items"); drawWork();
+  } catch (e) { $("xout").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+}
+
+// ---------- scope ----------
+async function renderScope() {
+  const [baseline, creep, regs] = await Promise.all([api("/baseline"), api("/scope/creep"), api("/registers")]);
+  const stat = (n, l, cls="") => `<div class="stat"><div class="n ${cls}">${n}</div><div class="l">${l}</div></div>`;
+  $("main").innerHTML = `
+    <h2>Creep metrics</h2>
+    <div class="cards">
+      ${stat(creep.baseline_count,"Baseline")} ${stat(creep.out_count,"Out of Baseline")} ${stat(creep.gray_count,"Gray Area")}
+      ${stat(creep.grown_count,"Grown")} ${stat(creep.ask_weight,"Ask Weight")}
+      ${stat(creep.creep_pct.toFixed(0)+"%","Creep", creepClass(creep.creep_pct))}
+      ${stat(creep.creep_weighted_pct.toFixed(0)+"%","Weighted Creep", creepClass(creep.creep_weighted_pct))}
+    </div>
+    <h2>Baseline (${baseline.length})</h2>
+    <div class="card tablewrap"><table>
+      <thead><tr><th>Item</th><th>SOW Ref</th><th>Phase</th><th>Locked</th><th></th></tr></thead>
+      <tbody>${baseline.map(b => `<tr><td>${esc(b.item)}</td><td>${esc(b.sow_ref)}</td><td>${esc(b.phase)}</td>
+        <td>${esc((b.locked_at||"").slice(0,10))}</td>
+        <td><button class="ghost" onclick="delBaseline('${b.id}')">delete</button></td></tr>`).join("") || `<tr><td colspan="5" class="empty">no baseline items</td></tr>`}</tbody></table>
+      <div class="row">
+        <input id="bitem" placeholder="baseline item" style="flex:2;min-width:180px" />
+        <input id="bsow" placeholder="SOW ref" style="width:110px" />
+        <input id="bphase" placeholder="phase" style="width:100px" />
+        <button onclick="addBaseline()">Add</button>
+      </div>
+    </div>
+    <h2>Scope deltas (${regs.scope.length})</h2>
+    <div id="sdeltas">${regs.scope.map(r => regRow(r)).join("") || `<div class="empty">no scope asks recorded</div>`}</div>
+    <h2>Reports</h2>
+    <div class="row">
+      <button id="srbtn" onclick="llmReport('/scope/report','srout',this)">Generate scope report</button>
+      <button id="xrbtn" onclick="llmReport('/cross-reference','srout',this)">Cross-reference</button>
+    </div>
+    <div id="srout" class="card empty">Reports use the LLM — needs ANTHROPIC_API_KEY on the server.</div>`;
+}
+async function addBaseline() {
+  const item = $("bitem").value.trim(); if (!item) return;
+  await api("/baseline", { item, sow_ref: $("bsow").value || undefined, phase: $("bphase").value || undefined });
+  renderScope();
+}
+async function delBaseline(id) {
+  await fetch("/baseline/"+id, { method:"DELETE", headers:{ ...authHeader() } });
+  renderScope();
+}
+async function llmReport(path, out, btn) {
+  btn.disabled = true; $(out).innerHTML = `<span class="empty">Generating…</span>`;
+  try {
+    const j = await api(path);
+    $(out).innerHTML = md(j.report);
+  } catch (e) {
+    $(out).innerHTML = `<span class="empty">Report unavailable — this feature needs ANTHROPIC_API_KEY on the server. (${esc(e.message)})</span>`;
+  }
+  btn.disabled = false;
+}
+
+// ---------- registers ----------
+function regRow(r, extra = "") {
+  const d = r.data || {};
+  const risk = d.risk ? `<span class="dot ${d.risk}"></span>` : "";
+  const title = d.quote || d.ask || d.decision || d.description || d.item || "—";
+  const bits = [];
+  if (d.who || d.decider || d.owner) bits.push("who: " + (d.who || d.decider || d.owner));
+  if (d.classification) bits.push("scope: " + d.classification + (d.size ? " ("+d.size+")" : ""));
+  if (d.owed_to) bits.push("owed to: " + d.owed_to);
+  if (d.channel) bits.push("channel: " + d.channel);
+  if (d.due) bits.push("due: " + d.due);
+  if (d.note) bits.push(d.note);
+  if (r.source) bits.push("source: " + r.source);
+  if (r.verify_note) bits.push("verifier: " + r.verify_note);
+  return `<div class="item">${risk}${esc(title)}
+    <span class="badge ${bandClass(r.band)}">${bandLabel(r.band)} ${r.confidence}%</span>
+    <div class="meta">${bits.map(esc).join(" · ")}</div>${extra}</div>`;
+}
+async function renderRegisters() {
+  const db = await api("/registers");
+  const sections = [["Review queue","review"],["Commitments","commitments"],["Scope","scope"],["Decisions","decisions"],["Risks","risks"],["Follow-ups","followups"]];
+  $("main").innerHTML = sections.map(([label,key]) => {
+    const rows = db[key];
+    if (key === "review") return `<h2>${label} (${rows.length})</h2>` + (rows.length ? rows.map(r => `
+      <div class="item">${esc(r.data.quote||r.data.ask||r.data.decision||r.data.description||r.data.item||"—")}
+        <span class="badge review">❓ ${r.confidence}%</span>
+        <div class="meta">${esc(r.verify_note||"")}</div>
+        <div class="row"><button class="ghost" onclick="resolveReview('${r.id}','accept')">accept</button>
+        <button class="ghost" onclick="resolveReview('${r.id}','reject')">reject</button></div>
+      </div>`).join("") : `<div class="empty">nothing queued</div>`);
+    return `<h2>${label} (${rows.length})</h2>` + (rows.map(regRow).join("") || `<div class="empty">none</div>`);
+  }).join("");
+}
+async function resolveReview(id, action) {
+  await api("/review/"+id, { action });
+  nav(currentView);
+}
+
+// ---------- analyzer ----------
+async function renderAnalyzer() {
+  $("main").innerHTML = `
+    <div class="card">
+      <h2>Analyze a conversation</h2>
+      <textarea id="atext" placeholder="Paste an email thread, chat, or meeting transcript…"></textarea>
+      <div class="row">
+        <input id="asource" placeholder="source ref (e.g. Slack #project, 2026-07-05)" style="flex:1" />
+        <button id="ago" onclick="analyze()">Analyze</button>
+      </div>
+      <div id="astatus" class="empty">Analyzer uses the LLM — needs ANTHROPIC_API_KEY on the server.</div>
+      <div id="areport"></div>
+    </div>`;
+}
+async function analyze() {
+  const text = $("atext").value.trim(); if (!text) return;
+  $("ago").disabled = true; $("astatus").textContent = "Analyzing + verifying…"; $("areport").innerHTML = "";
+  try {
+    const j = await api("/analyze", { text, source: $("asource").value });
+    renderAnalysis(j);
+    $("astatus").textContent = "Done — registers updated. Always-human items (Jira/drafts) shown but not sent.";
+  } catch (e) { $("astatus").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+  $("ago").disabled = false;
+}
+function renderAnalysis({ report, items }) {
+  const groups = { commitment:"🤝 Commitments", scope:"🛡️ Scope", decision:"📋 Decisions", risk:"⚠️ Risks", followup:"🔁 Follow-ups", action:"✅ Actions" };
+  const key = { commitment:"commitments", scope:"scope", decision:"decisions", risk:"risks", followup:"followups", action:"actions" };
+  let html = "";
+  for (const [type, label] of Object.entries(groups)) {
+    const its = items.filter(i => i.type === type);
+    if (!its.length) continue;
+    html += `<h2>${label}</h2>` + its.map(it => {
+      const d = report[key[type]][it.index] || {};
+      const jira = d.jira_text ? `<div class="jira">${esc(d.jira_text)}</div>` : "";
+      return regRow({ ...it, data: d, source: "" }, jira);
+    }).join("");
+  }
+  $("areport").innerHTML = html || `<div class="empty">No items detected.</div>`;
+}
+
+// ---------- projects view ----------
+async function renderProjects() {
+  const { projects, active } = await api("/projects");
+  $("main").innerHTML = `
+    <h2>Projects (${projects.length})</h2>
+    <div class="card tablewrap"><table>
+      <thead><tr><th>Name</th><th>Client</th><th>Status</th><th>Created</th><th></th></tr></thead>
+      <tbody>${projects.map(p => `<tr>
+        <td>${esc(p.name)} ${p.id===active?.id?`<span class="badge auto">active</span>`:""}</td>
+        <td>${esc(p.client)}</td><td>${esc(p.status)}</td><td>${esc((p.created_at||"").slice(0,10))}</td>
+        <td>${p.id===active?.id?"":`<button class="ghost" onclick="switchProject('${p.id}')">activate</button>`}</td>
+      </tr>`).join("")}</tbody></table>
+      <div class="row">
+        <input id="pname" placeholder="project name" style="flex:1;min-width:160px" />
+        <input id="pclient" placeholder="client (optional)" />
+        <button onclick="createProject()">Create</button>
+      </div>
+    </div>`;
+}
+async function createProject() {
+  const name = $("pname").value.trim(); if (!name) return;
+  const p = await api("/projects", { name, client: $("pclient").value || undefined });
+  await switchProject(p.id);
+}
+
+// ---------- shared bits ----------
+const pct = (n) => Math.max(0, Math.min(100, Number(n) || 0));
+const bar = (p) => `<div class="pbar" style="background:var(--inset);border:1px solid var(--line);border-radius:20px;height:9px;overflow:hidden;min-width:90px"><div style="height:100%;width:${pct(p)}%;background:${p>=100?"linear-gradient(90deg,#30d158,var(--green))":p>=50?"var(--grad)":"linear-gradient(90deg,#ffb340,var(--yellow))"}"></div></div>`;
+// inline SVG donut — no chart lib (CSP: everything self-contained). segs: [{v, color, label}]
+function donut(segs, size=150) {
+  const total = segs.reduce((s,x)=>s+(x.v||0),0) || 1, r=54, C=2*Math.PI*r; let off=0;
+  const arcs = segs.filter(s=>s.v).map(s => { const len=(s.v/total)*C; const el=`<circle cx="75" cy="75" r="${r}" fill="none" stroke="${s.color}" stroke-width="18" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 75 75)" stroke-linecap="butt"/>`; off+=len; return el; }).join("");
+  const done = segs.find(s=>/done/i.test(s.label||""))?.v || 0;
+  return `<svg viewBox="0 0 150 150" width="${size}" height="${size}"><circle cx="75" cy="75" r="${r}" fill="none" stroke="var(--inset)" stroke-width="18"/>${arcs}
+    <text x="75" y="70" text-anchor="middle" fill="var(--fg)" font-size="26" font-weight="750">${Math.round((done/total)*100)}%</text>
+    <text x="75" y="90" text-anchor="middle" fill="var(--dim)" font-size="11" letter-spacing=".05em">DONE</text></svg>`;
+}
+const legend = (segs) => `<div style="display:flex;flex-direction:column;gap:8px">${segs.map(s=>`<div class="row" style="margin:0;gap:8px"><span class="dot" style="background:${s.color};color:${s.color}"></span><b>${s.v}</b><span style="color:var(--dim)">${esc(s.label)}</span></div>`).join("")}</div>`;
+// ---------- risk & forecast ----------
+const sevCls = (s) => s==="high" ? "cred" : s==="med" ? "cyellow" : "cgreen";
+async function renderRisk(){
+  const [r, f] = await Promise.all([api("/risk"), api("/forecast")]);
+  const bandCls = r.band==="high" ? "cred" : r.band==="medium" ? "cyellow" : "cgreen";
+  $("main").innerHTML = `
+    <div class="cards">
+      ${stat(r.score, "Risk Score", bandCls)}
+      ${stat(r.band.toUpperCase(), "Band", bandCls)}
+      ${stat(f.remaining_points, "Remaining Points")}
+    </div>
+    <div class="card tablewrap"><table>
+      <thead><tr><th>Factor</th><th>Value</th><th>Severity</th><th>Evidence</th></tr></thead>
+      <tbody>${r.factors.map(x => `<tr>
+        <td>${esc(x.label)}</td>
+        <td>${esc(String(x.value))}</td>
+        <td><span class="dot ${sevCls(x.severity)}"></span>${esc(x.severity)}</td>
+        <td>${esc(x.evidence||"")}</td>
+      </tr>`).join("")}</tbody></table></div>
+    <div class="card">
+      <div class="cards">
+        ${stat(f.remaining_points, "Remaining Points")}
+        ${stat(f.velocity_per_sprint ?? "—", "Velocity / Sprint")}
+        ${stat(f.sprints_remaining ?? "—", "Sprints Remaining")}
+        ${stat(f.projected_completion ?? "—", "Projected Completion")}
+        ${stat(esc(f.confidence), "Confidence")}
+      </div>
+      <div class="meta">${esc(f.basis||"")}</div>
+      ${(f.notes||[]).map(n => `<div class="empty">${esc(n)}</div>`).join("")}
+    </div>
+    <div class="card">
+      <button id="risknarrbtn" onclick="llmReport('/risk/narrative','risknarr',this)">Generate risk narrative</button>
+      <div id="risknarr" class="card empty">No narrative generated yet.</div>
+    </div>`;
+}
+// ---------- engineering quality (M5) ----------
+async function renderQuality() {
+  const [summary, debt, reviews] = await Promise.all([api("/quality/summary"), api("/tech-debt"), api("/code-reviews")]);
+  const scoreCls = summary.score>=80 ? "cgreen" : summary.score>=50 ? "cyellow" : "cred";
+  const m = summary.metrics;
+  const metricCards = m
+    ? `<div class="cards">
+        ${stat(m.coverage!=null ? m.coverage+"%" : "—", "Coverage")}
+        ${stat(m.complexity!=null ? m.complexity : "—", "Complexity")}
+        ${stat(m.duplication!=null ? m.duplication+"%" : "—", "Duplication")}
+        ${stat(m.smells!=null ? m.smells : "—", "Code Smells")}
+        ${stat(m.tests!=null ? m.tests : "—", "Tests")}
+      </div>`
+    : `<div class="card empty">No quality metrics ingested yet — POST to /quality/metrics from SonarQube/coverage.</div>`;
+  $("main").innerHTML = `
+    <h2>Engineering quality</h2>
+    <div class="cards">${stat(summary.score, "Quality Score", scoreCls)}</div>
+    <h2>Metrics</h2>
+    ${metricCards}
+    ${(summary.notes||[]).map(n=>`<div class="empty">${esc(n)}</div>`).join("")}
+    <div class="card">
+      <div class="row">
+        <input id="qcov" type="number" placeholder="coverage %" style="width:120px" />
+        <input id="qdup" type="number" placeholder="duplication %" style="width:130px" />
+        <input id="qsmell" type="number" placeholder="code smells" style="width:120px" />
+        <button onclick="postMetrics()">Post metrics</button>
+      </div>
+    </div>
+    <h2>Tech debt (${debt.length})</h2>
+    <div class="card tablewrap"><table>
+      <thead><tr><th>Title</th><th>Area</th><th>Severity</th><th>Effort</th><th>Status</th><th></th></tr></thead>
+      <tbody>${debt.map(d=>`<tr>
+        <td>${esc(d.title)}</td><td>${esc(d.area)}</td>
+        <td><span class="dot ${sevCls(d.severity)}"></span>${esc(d.severity)}</td>
+        <td>${esc(d.effort)}</td><td>${esc(d.status)}</td>
+        <td>${d.status==="resolved"?"":`<button class="ghost" onclick="resolveDebt('${d.id}')">resolve</button>`}
+          <button class="ghost" onclick="delDebt('${d.id}')">delete</button></td>
+      </tr>`).join("") || `<tr><td colspan="6" class="empty">no tech debt tracked</td></tr>`}</tbody></table>
+      <div class="row">
+        <input id="dtitle" placeholder="title (required)" style="flex:1;min-width:180px" />
+        <input id="darea" placeholder="area" style="width:120px" />
+        <select id="dsev"><option value="">severity (auto)</option><option value="high">high</option><option value="med">med</option><option value="low">low</option></select>
+        <select id="deff"><option value="S">S</option><option value="M" selected>M</option><option value="L">L</option></select>
+        <button onclick="addDebt()">Add</button>
+      </div>
+    </div>
+    <h2>Code reviews (${reviews.length})</h2>
+    <div class="card">
+      ${reviews.map(r=>`<div class="item"><b>${esc(r.pr_ref)}</b>
+        <span class="badge ${/fail|reject|block|change/i.test(r.verdict||"")?"review":"auto"}">${esc(r.verdict)}</span>
+        <span class="meta">${esc(r.status)}</span></div>`).join("") || `<div class="empty">no code reviews</div>`}
+      <div class="row">
+        <input id="crpr" placeholder="PR ref (e.g. PR-42)" style="flex:1;min-width:160px" />
+        <input id="crverdict" placeholder="verdict (required)" style="width:180px" />
+        <button onclick="addReview()">Add</button>
+      </div>
+    </div>`;
+}
+async function postMetrics() {
+  const num = (id) => { const v = $(id).value.trim(); return v==="" ? undefined : Number(v); };
+  await api("/quality/metrics", { coverage:num("qcov"), duplication:num("qdup"), smells:num("qsmell") });
+  renderQuality();
+}
+async function addDebt() {
+  const title = $("dtitle").value.trim(); if (!title) return;
+  await api("/tech-debt", { title, area:$("darea").value||undefined, severity:$("dsev").value||undefined, effort:$("deff").value });
+  renderQuality();
+}
+async function resolveDebt(id) {
+  await fetch("/tech-debt/"+id, { method:"PATCH", headers:{"content-type":"application/json", ...authHeader()}, body:JSON.stringify({status:"resolved"}) });
+  renderQuality();
+}
+async function delDebt(id) {
+  await fetch("/tech-debt/"+id, { method:"DELETE", headers:{ ...authHeader() } });
+  renderQuality();
+}
+async function addReview() {
+  const verdict = $("crverdict").value.trim(); if (!verdict) return;
+  await api("/code-reviews", { pr_ref:$("crpr").value||undefined, verdict });
+  renderQuality();
+}
+// ---------- executive summary (M6) ----------
+async function renderExecutive() {
+  const ex = await api("/reports/executive");
+  const h = ex.headline, s = ex.sections;
+  const bandCls = h.risk_band==="high" ? "cred" : h.risk_band==="medium" ? "cyellow" : "cgreen";
+  const gaps = s.traceability_gaps || { unlinked_stories:[], orphan_commits:[], unlinked_prs:[] };
+  const broken = (gaps.unlinked_stories||[]).length + (gaps.orphan_commits||[]).length + (gaps.unlinked_prs||[]).length;
+  const conf = ex.confidence || { score:0, notes:[] };
+  $("main").innerHTML = `
+    <h2>Executive summary${h.project?` — ${esc(h.project)}`:""}</h2>
+    <div class="cards">
+      ${stat((h.pct_done ?? 0)+"%","% Done", (h.pct_done>=70?"cgreen":h.pct_done>=40?"cyellow":"cred"))}
+      ${stat(String(h.risk_band||"—").toUpperCase(),"Risk Band", bandCls)}
+      ${stat(h.projected_completion ?? "—","Projected Completion")}
+      ${stat(h.open_risks ?? 0,"Open Risks", h.open_risks?"cyellow":"")}
+    </div>
+    <div class="card" style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
+      <span class="badge ${conf.score>=80?"auto":conf.score>=60?"flagged":"review"}">confidence ${conf.score}%</span>
+      <span class="empty">${(conf.notes||[]).map(esc).join(" · ") || "full data — nothing omitted"}</span>
+    </div>
+    <h2>Recommended actions</h2>
+    <div class="card">${(ex.recommended_actions||[]).map(a => `<div class="item">
+      <span class="dot ${a.priority==="high"?"red":"yellow"}"></span><b>${esc(a.action)}</b>
+      <div class="meta">${esc(a.reason||"")}${a.evidence?` — ${esc(a.evidence)}`:""}</div>
+    </div>`).join("") || `<div class="empty">no actions triggered — on track ✓</div>`}</div>
+    <h2>Signals</h2>
+    <div class="cards">
+      ${stat(s.status?.pct_done!=null ? s.status.pct_done+"%" : "—","Status % Done")}
+      ${stat(s.status?.at_risk ?? 0,"At Risk")}
+      ${stat(s.creep ? s.creep.creep_pct.toFixed(0)+"%" : "—","Scope Creep", s.creep?creepClass(s.creep.creep_pct):"")}
+      ${stat(s.risk?.score ?? "—","Risk Score", bandCls)}
+      ${stat(s.quality?.score ?? "—","Quality Score")}
+      ${stat(broken,"Traceability Broken", broken?"cred":"cgreen")}
+    </div>
+    <div class="card">
+      <button id="execnarrbtn" onclick="llmReport('/reports/executive/narrative','execnarr',this)">Generate executive narrative</button>
+      <div id="execnarr" class="card empty">Narrative uses the LLM — needs ANTHROPIC_API_KEY on the server.</div>
+    </div>`;
+}
+
+// ---------- meeting intelligence (M6) ----------
+async function renderMeeting() {
+  const m = await api("/meeting/summary");
+  const list = (arr, fmt, empty) => arr && arr.length ? arr.map(fmt).join("") : `<div class="empty">${empty}</div>`;
+  const rows = (arr, cols, fmt, empty) => arr && arr.length
+    ? `<div class="tablewrap"><table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${arr.map(fmt).join("")}</tbody></table></div>`
+    : `<div class="empty">${empty}</div>`;
+  $("main").innerHTML = `
+    <h2>Meeting summary${m.project?` — ${esc(m.project)}`:""}</h2>
+    <div class="card"><h2 style="margin-top:0">Completed (${(m.current_done||[]).length})</h2>
+      ${list(m.current_done, w=>`<div class="item"><span class="dot green"></span>${esc(w.key)} — ${esc(w.title)}</div>`, "nothing marked done")}</div>
+    <div class="card"><h2 style="margin-top:0">In progress (${(m.current_in_progress||[]).length})</h2>
+      ${list(m.current_in_progress, w=>`<div class="item"><span class="dot yellow"></span>${esc(w.key)} — ${esc(w.title)}<div class="meta">${w.assignee?"assignee: "+esc(w.assignee):"unassigned"}</div></div>`, "nothing in progress")}</div>
+    <div class="card"><h2 style="margin-top:0">Blockers (${(m.blockers||[]).length})</h2>
+      ${list(m.blockers, w=>`<div class="item"><span class="dot red"></span>${esc(w.key)} — ${esc(w.title)}</div>`, "no blockers ✓")}</div>
+    <div class="card"><h2 style="margin-top:0">Risks (${(m.risks||[]).length})</h2>
+      ${list(m.risks, r=>`<div class="item">${esc(r.text)}<span class="badge ${r.confidence>=98?"auto":r.confidence>=90?"flagged":"review"}">${r.confidence}%</span></div>`, "none noted")}</div>
+    <div class="card"><h2 style="margin-top:0">Scope changes (${(m.scope_changes||[]).length})</h2>
+      ${list(m.scope_changes, r=>`<div class="item">${esc(r.text)}${r.classification?`<span class="meta"> · ${esc(r.classification)}</span>`:""}</div>`, "none noted")}</div>
+    <div class="card"><h2 style="margin-top:0">Decisions (${(m.decisions||[]).length})</h2>
+      ${list(m.decisions, r=>`<div class="item">${esc(r.text)}</div>`, "none noted")}</div>
+    <div class="card"><h2 style="margin-top:0">Action items (${(m.action_items||[]).length})</h2>
+      ${rows(m.action_items, ["Item","Owner","Due"], a=>`<tr><td>${esc(a.item)}</td><td>${esc(a.owner||"—")}</td><td>${esc(a.due||"—")}</td></tr>`, "no action items")}</div>
+    <div class="card"><h2 style="margin-top:0">Recent commits & PRs</h2>
+      ${(m.recent_commits||[]).length || (m.recent_prs||[]).length
+        ? list(m.recent_commits, c=>`<div class="item"><span class="meta">${esc(c.story||"")}</span> ${esc(String(c.id).slice(0,10))} — ${esc(c.title)}</div>`, "")
+          + list(m.recent_prs, p=>`<div class="item"><span class="meta">${esc(p.story||"")}</span> #${esc(p.id)} — ${esc(p.title)}</div>`, "")
+        : `<div class="empty">${(m.notes||[]).map(esc).join(" · ") || "connect a repo to see commit/PR lineage"}</div>`}</div>
+    ${(m.notes||[]).length?`<div class="card empty">${m.notes.map(n=>"• "+esc(n)).join("<br>")}</div>`:""}
+    <div class="card">
+      <button id="meetnarrbtn" onclick="llmReport('/meeting/narrative','meetnarr',this)">Generate meeting summary</button>
+      <div id="meetnarr" class="card empty">Narrative uses the LLM — needs ANTHROPIC_API_KEY on the server.</div>
+    </div>`;
+}
+
+// ---------- AI orchestrator (M7) ----------
+async function renderOrchestrator() {
+  const fns = await api("/orchestrator/functions");
+  $("main").innerHTML = `
+    <h2>AI Orchestrator</h2>
+    <div class="card empty" style="margin-top:0">ADR-004 pipeline: Planner → Executor → Verifier → compose</div>
+    <div class="card"><h2 style="margin-top:0">Domain functions (${fns.length})</h2>
+      <div class="tablewrap"><table><thead><tr><th>ID</th><th>Kind</th><th>Describe</th><th>Tier</th></tr></thead><tbody>
+      ${fns.map(f=>`<tr><td>${esc(f.id)}</td><td>${esc(f.kind)}</td><td>${esc(f.describe)}</td><td>${esc(f.tier)}</td></tr>`).join("")}
+      </tbody></table></div></div>
+    <div class="card">
+      <button id="sweepbtn" onclick="runSweep(this)">Run governance sweep</button>
+      <div id="sweep" class="card empty">Runs every registered function through the validation layer.</div>
+    </div>`;
+}
+async function runSweep(btn) {
+  btn.disabled = true;
+  const el = $("sweep");
+  el.innerHTML = "Running…";
+  try {
+    const r = await api("/orchestrator/run", {});
+    const dotc = v => `<span class="dot ${v?"green":"red"}"></span>`;
+    el.className = "";
+    el.innerHTML = `
+      <div class="cards">
+        ${stat(r.overall_confidence+"%", "overall confidence")}
+        ${stat(r.accepted, "accepted", "green")}
+        ${stat(r.rejected, "rejected", r.rejected?"red":"")}
+      </div>
+      <div class="tablewrap"><table><thead><tr><th>ID</th><th>Kind</th><th>OK</th><th>Confidence</th><th>Evidence</th><th>Issues</th></tr></thead><tbody>
+      ${r.artifacts.map(a=>`<tr><td>${esc(a.id)}</td><td>${esc(a.kind)}</td><td>${dotc(a.validated)}</td><td>${a.confidence}</td><td>${esc(a.evidence||"—")}</td><td>${a.issues&&a.issues.length?esc(a.issues.join("; ")):"—"}</td></tr>`).join("")}
+      </tbody></table></div>`;
+  } catch (e) {
+    el.className = "card empty";
+    el.textContent = "sweep failed: " + (e.message || e);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function renderBackup() {
+  let rows;
+  try {
+    const r = await fetch("/backups", { headers: { ...authHeader() } });
+    if (r.status === 401 || r.status === 403) { $("main").innerHTML = `<h2>Backup</h2><div class="card empty">admin only</div>`; return; }
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    rows = await r.json();
+  } catch (e) { $("main").innerHTML = `<h2>Backup</h2><div class="err">Failed to load: ${esc(e.message)}</div>`; return; }
+  $("main").innerHTML = `
+    <h2>Backup</h2>
+    <div class="card empty" style="margin-top:0">Online snapshots via SQLite VACUUM INTO. Restore is a DR operation — see restore info.</div>
+    <div class="card">
+      <button onclick="doBackup(this)">Create backup</button>
+      <button onclick="doPrune(this)">Prune (keep 10)</button>
+      <div class="tablewrap"><table><thead><tr><th>File</th><th>Size (KB)</th><th>Created</th><th></th></tr></thead><tbody>
+      ${rows.map(b=>`<tr><td>${esc(b.file)}</td><td>${(b.size/1024).toFixed(1)}</td><td>${fmtDate(b.created_at)}</td><td><a onclick="restoreInfo('${esc(b.file)}')">restore info</a></td></tr>`).join("") || `<tr><td colspan="4">No backups yet.</td></tr>`}
+      </tbody></table></div>
+      <div id="bkinfo" class="card empty" style="display:none"></div>
+    </div>`;
+}
+async function doBackup(btn) { btn.disabled = true; try { await api("/backup", {}); } catch (e) { alert(e.message); } btn.disabled = false; renderBackup(); }
+async function doPrune(btn) { btn.disabled = true; try { await api("/backup/prune", { keep: 10 }); } catch (e) { alert(e.message); } btn.disabled = false; renderBackup(); }
+async function restoreInfo(file) {
+  try {
+    const r = await fetch("/backups/" + encodeURIComponent(file) + "/restore-info", { headers: { ...authHeader() } });
+    const j = await r.json().catch(()=>({}));
+    if (!r.ok) throw new Error(j.error || "HTTP " + r.status);
+    const el = $("bkinfo"); el.style.display = ""; el.className = "card";
+    el.innerHTML = `<h2 style="margin-top:0">Restore ${esc(j.file)}</h2><ol>${j.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`;
+  } catch (e) { alert(e.message); }
+}
+// ---------- plugins (E11c / ADR-007) ----------
+async function renderPlugins() {
+  const rows = await api("/plugins");
+  $("main").innerHTML = `
+    <h2>Plugins</h2>
+    <div class="card empty" style="margin-top:0">Plugins register domain functions into the orchestrator (ADR-007). Drop an ESM file in /plugins that default-exports register(api). Loaded plugin functions appear in the Orchestrator sweep.</div>
+    <div class="card tablewrap"><table>
+      <thead><tr><th>Name</th><th>Version</th><th>Registered functions</th><th>Status</th></tr></thead>
+      <tbody>${rows.map(p=>`<tr>
+        <td>${esc(p.name)}</td><td>${esc(p.version||"—")}</td>
+        <td>${esc((p.functions||[]).join(", ")||"—")}</td>
+        <td>${p.error
+          ? `<span class="dot red"></span>${esc(p.error)}`
+          : `<span class="dot green"></span>loaded`}</td>
+      </tr>`).join("") || `<tr><td colspan="4" class="empty">no plugins loaded</td></tr>`}</tbody></table></div>`;
+}
+async function loadVersion(){ try { const v = await api("/version"); $("vpill").textContent = "v"+v.version; } catch { $("vpill").textContent = ""; } }
+const stat = (n, l, cls="") => `<div class="stat"><div class="n ${cls}">${n}</div><div class="l">${l}</div></div>`;
+const fmtDate = (s) => s ? esc(String(s).slice(0,16).replace("T"," ")) : "";
+
+// ---------- connectors ----------
+async function renderConnectors() {
+  const conns = await api("/connectors");
+  const env = { jira:"JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN, JIRA_JQL", ado:"ADO_ORG, ADO_PROJECT, ADO_PAT", repo:"GITHUB_OWNER, GITHUB_REPO, GITHUB_TOKEN  —or—  ADO_ORG, ADO_PROJECT, ADO_REPO, ADO_PAT  —or—  GIT_REPO_PATH" };
+  const label = { jira:"Jira", ado:"Azure DevOps Boards", repo:"Code Repo" };
+  const providerName = { github:"GitHub", ado:"Azure DevOps Repo", "local-git":"Local git" };
+  const cardTitle = (c) => c.source === "repo" ? (providerName[c.provider] || "Code Repo") : (label[c.source] || c.source);
+  $("main").innerHTML = `
+    <h2>Connections</h2>
+    <div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">
+      ${conns.map(c => `<div class="card" style="margin:0">
+        <div style="font-weight:650"><span class="dot ${c.configured?"green":"red"}"></span>${esc(cardTitle(c))}${c.source==="repo"&&c.provider?` <span class="vpill" style="font-size:10px">via ${esc(providerName[c.provider]||c.provider)}</span>`:""}</div>
+        <div class="meta" style="color:var(--dim);font-size:12px;margin:6px 0">${c.configured?"connected":"not configured"} · ${esc(c.kind)}</div>
+        <div class="jira">env: ${esc(env[c.source]||"")}</div>
+      </div>`).join("")}
+    </div>
+    <h2>Pull work items</h2>
+    <div class="card">
+      <div class="row">
+        <select id="csrc"><option value="jira">Jira</option><option value="ado">Azure DevOps</option></select>
+        <button onclick="pullBoard()">Pull from board</button>
+        <span style="color:var(--dim)">·</span>
+        <input id="cxpath" value="demo/loyalty-stories.xlsx" style="flex:1;min-width:200px" placeholder="Excel path (server-side)" />
+        <button class="ghost" onclick="pullExcel()">Ingest Excel</button>
+      </div>
+      <div id="cout" class="empty">Pulls live from the connector when configured; falls back to a clear error otherwise.</div>
+    </div>
+    <h2>Analyze repo (GitHub / ADO / local git)</h2>
+    <div class="card">
+      <div class="row">
+        <button onclick="pullRepo('/repo/commits','commits')">Pull commits</button>
+        <button class="ghost" onclick="pullRepo('/repo/pull-requests','pull requests')">Pull PRs</button>
+      </div>
+      <div id="rout" class="empty">Needs GITHUB_OWNER/REPO/TOKEN, ADO_ORG/PROJECT/REPO/PAT, or GIT_REPO_PATH on the server.</div>
+    </div>`;
+}
+async function pullBoard() {
+  const src = $("csrc").value;
+  $("cout").textContent = `Pulling from ${src}…`;
+  try { const r = await api(`/ingest/${src}`, {});
+    $("cout").innerHTML = `Imported <b>${r.imported}</b> — added: ${r.added.map(esc).join(", ")||"none"} · changed: ${r.changed.map(esc).join(", ")||"none"}`;
+  } catch (e) { $("cout").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+}
+async function pullExcel() {
+  $("cout").textContent = "Ingesting…";
+  try { const r = await api("/ingest/excel", { path: $("cxpath").value.trim() });
+    $("cout").innerHTML = `Imported <b>${r.imported}</b> — added: ${r.added.map(esc).join(", ")||"none"} · changed: ${r.changed.map(esc).join(", ")||"none"}`;
+  } catch (e) { $("cout").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+}
+async function pullRepo(path, label) {
+  $("rout").textContent = `Pulling ${label}…`;
+  try {
+    const rows = await api(path);
+    $("rout").innerHTML = rows.length ? `<div class="tablewrap"><table><thead><tr><th>Ref</th><th>Title</th><th>Author</th><th>When</th></tr></thead><tbody>${
+      rows.map(r => `<tr><td>${esc(String(r.id).slice(0,10))}</td><td>${esc(r.title)}</td><td>${esc(r.author)}</td><td>${fmtDate(r.at)}</td></tr>`).join("")
+    }</tbody></table></div>` : `<div class="empty">no ${esc(label)} returned</div>`;
+  } catch (e) { $("rout").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+}
+
+// ---------- story comments ----------
+async function renderComments() {
+  const items = await api("/work-items");
+  const stories = items.filter(w => /story|task|bug/i.test(w.type||"") || !/epic|feature/i.test(w.type||""));
+  $("main").innerHTML = `
+    <h2>Story status & comments (${stories.length})</h2>
+    <div class="card tablewrap"><table>
+      <thead><tr><th>Key</th><th>Title</th><th>Status</th><th>Assignee</th><th>Source</th><th></th></tr></thead>
+      <tbody>${stories.map(w => `<tr>
+        <td>${esc(w.external_key)}</td><td>${esc(w.title)}</td>
+        <td><span class="dot ${bucket(w.status)==="Done"?"green":bucket(w.status)==="In Progress"?"yellow":"red"}"></span>${esc(w.status)}</td>
+        <td>${esc(w.assignee)}</td><td>${esc(w.source)}</td>
+        <td><button class="ghost" onclick="showComments('${esc(w.external_key)}',this)">comments</button></td>
+      </tr><tr id="c-${esc(w.external_key)}" style="display:none"><td colspan="6"></td></tr>`).join("") || `<tr><td colspan="6" class="empty">no stories — ingest from Connectors first</td></tr>`}</tbody>
+    </table></div>`;
+}
+async function showComments(key, btn) {
+  const row = $("c-"+key); const cell = row.firstElementChild;
+  if (row.style.display !== "none") { row.style.display = "none"; return; }
+  row.style.display = ""; cell.innerHTML = `<span class="empty">Loading comments…</span>`;
+  try {
+    const j = await api(`/work-items/${encodeURIComponent(key)}/comments`);
+    if (j.note) { cell.innerHTML = `<span class="empty">${esc(j.note)} — connect Jira/ADO to see the comment thread.</span>`; return; }
+    if (!j.comments.length) { cell.innerHTML = `<span class="empty">No comments on this story.</span>`; return; }
+    cell.innerHTML = j.comments.map(c => `<div class="item"><b>${esc(c.author||"—")}</b> <span class="meta">${fmtDate(c.at)}</span><div style="margin-top:4px">${esc(c.body)}</div></div>`).join("");
+  } catch (e) { cell.innerHTML = `<span class="empty">Comments unavailable: ${esc(e.message)}</span>`; }
+}
+
+// ---------- releases (planning + lineage) ----------
+let relWork = [];
+async function renderReleases() {
+  const [releases, items] = await Promise.all([api("/releases"), api("/work-items")]);
+  relWork = items;
+  $("main").innerHTML = `
+    <div class="row"><h2 style="margin:0;flex:1">Releases (${releases.length})</h2></div>
+    <div class="card">
+      <div class="row">
+        <input id="rname" placeholder="release name (e.g. Loyalty v2.1)" style="flex:1;min-width:180px" />
+        <input id="rdate" type="date" />
+        <button onclick="createRelease()">Plan release</button>
+      </div>
+    </div>
+    <div class="row" style="align-items:stretch">
+      <div style="flex:0 0 220px">${releases.map(r => `<a class="reltab" onclick="selRelease('${r.id}')" style="display:block;padding:8px 12px;border:1px solid var(--line);border-radius:8px;margin:6px 0;cursor:pointer;text-decoration:none;color:var(--fg)">${esc(r.name)}<div class="meta">${esc((r.target_date||"").slice(0,10))} · ${r.scope_locked?"🔒 locked":"open"}</div></a>`).join("") || `<div class="empty">no releases yet</div>`}</div>
+      <div id="reldetail" style="flex:1;min-width:0"><div class="empty">Select a release to plan scope, standards, and see its lineage.</div></div>
+    </div>`;
+}
+async function createRelease() {
+  const name = $("rname").value.trim(); if (!name) return;
+  const r = await api("/releases", { name, target_date: $("rdate").value || undefined });
+  await renderReleases(); selRelease(r.id);
+}
+async function selRelease(id) {
+  const el = $("reldetail"); el.innerHTML = `<div class="empty">Loading…</div>`;
+  const [rel, chk] = await Promise.all([api(`/releases/${id}`), api(`/releases/${id}/check`)]);
+  const byId = new Map(relWork.map(w => [w.id, w]));
+  const stories = rel.items.map(it => byId.get(it.work_item_id)).filter(Boolean);
+  // lineage: Release → Feature (parent) → Stories
+  const byKey = new Map(relWork.map(w => [w.external_key, w]));
+  const feat = new Map();
+  for (const s of stories) { const k = s.parent_id || "(no feature)"; if (!feat.has(k)) feat.set(k,[]); feat.get(k).push(s); }
+  const notInRel = relWork.filter(w => !stories.includes(w) && !/epic|feature/i.test(w.type||""));
+  el.innerHTML = `
+    <div class="card">
+      <div class="row"><h2 style="margin:0;flex:1">${esc(rel.name)}</h2>
+        <button class="ghost" onclick="toggleLock('${id}',${rel.scope_locked?0:1})">${rel.scope_locked?"🔓 unlock scope":"🔒 lock scope"}</button></div>
+      <div class="cards">
+        ${stat(chk.stories_done+"/"+chk.stories_total,"Stories Done")}
+        ${stat(chk.stories_pct+"%","Progress", chk.stories_pct>=100?"cgreen":"cyellow")}
+        ${stat(chk.standards_met+"/"+chk.standards_total,"Standards Met")}
+        ${stat(chk.open_risks,"Open Risks", chk.open_risks?"cyellow":"")}
+        ${stat(chk.ready?"READY":"NOT READY","Gate", chk.ready?"cgreen":"cred")}
+      </div>
+      ${chk.required_unmet.length?`<div class="meta cred">Blocked by required standards: ${chk.required_unmet.map(esc).join(", ")}</div>`:""}
+    </div>
+    <h2>Release lineage</h2>
+    <div class="card">${stories.length ? [...feat.entries()].map(([fk, ss]) => `
+      <div class="item"><b>📦 ${esc(byKey.get(fk)?.title || fk)}</b>
+        ${ss.map(s => `<div class="meta" style="margin-left:14px;margin-top:4px">
+          <span class="dot ${bucket(s.status)==="Done"?"green":bucket(s.status)==="In Progress"?"yellow":"red"}"></span>
+          ${esc(s.external_key)} — ${esc(s.title)} <span style="color:var(--dim)">[${esc(s.status)}]</span>
+          <button class="ghost" style="float:right" onclick="rmReleaseItem('${id}','${s.id}')">remove</button></div>`).join("")}
+      </div>`).join("") : `<div class="empty">no stories in this release yet</div>`}</div>
+    <h2>Add stories to scope</h2>
+    <div class="card"><div class="row">
+      <select id="raddwi" style="flex:1;min-width:220px">${notInRel.map(w=>`<option value="${w.id}">${esc(w.external_key)} — ${esc(w.title)}</option>`).join("")}</select>
+      <button onclick="addReleaseItem('${id}')" ${notInRel.length?"":"disabled"}>Add</button>
+    </div></div>
+    <h2>Release standards (readiness gate)</h2>
+    <div class="card">
+      ${rel.standards.map(s => `<div class="item"><label style="cursor:pointer"><input type="checkbox" ${s.met?"checked":""} onchange="setStd('${s.id}',this.checked,'${id}')"> ${esc(s.criterion)} ${s.required?'<span class="badge review">required</span>':""}</label></div>`).join("") || `<div class="empty">no standards defined</div>`}
+      <div class="row"><input id="rstd" placeholder="criterion (e.g. all ACs signed off)" style="flex:1;min-width:200px" />
+        <label style="color:var(--dim)"><input type="checkbox" id="rstdreq" checked> required</label>
+        <button onclick="addStd('${id}')">Add standard</button></div>
+    </div>
+    <div class="row"><button onclick="relNote('${id}',this)">Generate release note</button></div>
+    <div id="relnote" class="card empty">Release note uses the LLM — needs ANTHROPIC_API_KEY on the server.</div>`;
+}
+async function toggleLock(id, v){ await fetch(`/releases/${id}`,{method:"PATCH",headers:{"content-type":"application/json", ...authHeader()},body:JSON.stringify({scope_locked:!!v})}); selRelease(id); }
+async function addReleaseItem(id){ await api(`/releases/${id}/items`, { work_item_id: $("raddwi").value }); selRelease(id); }
+async function rmReleaseItem(id, wid){ await fetch(`/releases/${id}/items/${wid}`,{method:"DELETE",headers:{ ...authHeader() }}); selRelease(id); }
+async function addStd(id){ const c=$("rstd").value.trim(); if(!c) return; await api(`/releases/${id}/standards`, { criterion:c, required:$("rstdreq").checked }); selRelease(id); }
+async function setStd(sid, met, id){ await fetch(`/standards/${sid}`,{method:"PATCH",headers:{"content-type":"application/json", ...authHeader()},body:JSON.stringify({met})}); selRelease(id); }
+async function relNote(id, btn){ btn.disabled=true; $("relnote").innerHTML=`<span class="empty">Generating…</span>`;
+  try { const j = await api(`/releases/${id}/check?note=1`); $("relnote").innerHTML = md(j.note); }
+  catch(e){ $("relnote").innerHTML = `<span class="empty">Release note needs ANTHROPIC_API_KEY on the server. (${esc(e.message)})</span>`; }
+  btn.disabled=false; }
+
+// ---------- status reports ----------
+async function renderReports() {
+  const [cov, status] = await Promise.all([api("/reports/coverage"), api("/reports/status")]);
+  const s = status.by_status || {};
+  $("main").innerHTML = `
+    <h2>Overall status</h2>
+    <div class="cards">
+      ${stat(status.work_items,"Work Items")}
+      ${stat(s.todo||0,"To Do")}
+      ${stat(s.in_progress||0,"In Progress")}
+      ${stat(s.done||0,"Done", "cgreen")}
+      ${stat(status.pct_done+"%","% Complete (pts)", status.pct_done>=70?"cgreen":status.pct_done>=40?"cyellow":"cred")}
+      ${stat(status.points_done+"/"+status.points_total,"Story Points")}
+      ${stat(status.at_risk,"Open Risks", status.at_risk?"cyellow":"")}
+    </div>
+    <h2>Coverage by sprint</h2>
+    <div class="card tablewrap"><table>
+      <thead><tr><th>Sprint</th><th>Items</th><th>Done</th><th>In Prog</th><th>To Do</th><th>Points</th><th>Progress</th></tr></thead>
+      <tbody>${cov.by_sprint.map(r => `<tr><td>${esc(r.sprint)}</td><td>${r.total}</td><td>${r.done}</td><td>${r.in_progress}</td><td>${r.todo}</td>
+        <td>${r.points_done}/${r.points_total}</td><td><div class="row" style="margin:0">${bar(r.pct_done)}<span>${r.pct_done}%</span></div></td></tr>`).join("") || `<tr><td colspan="7" class="empty">no data</td></tr>`}</tbody>
+    </table></div>
+    <h2>Coverage by feature</h2>
+    <div class="card tablewrap"><table>
+      <thead><tr><th>Feature</th><th>Stories</th><th>Done</th><th>Points</th><th>Progress</th></tr></thead>
+      <tbody>${cov.by_feature.map(r => `<tr><td>${esc(r.feature_title)}</td><td>${r.total}</td><td>${r.done}</td>
+        <td>${r.points_done}/${r.points_total}</td><td><div class="row" style="margin:0">${bar(r.pct_done)}<span>${r.pct_done}%</span></div></td></tr>`).join("") || `<tr><td colspan="5" class="empty">no data</td></tr>`}</tbody>
+    </table></div>
+    <h2>Stakeholder progress report</h2>
+    <div class="row"><button onclick="llmReport('/reports/progress','progout',this)">Generate stakeholder report</button></div>
+    <div id="progout" class="card empty">Narrative report uses the LLM — needs ANTHROPIC_API_KEY on the server.</div>`;
+}
+
+// ---------- traceability (M1) ----------
+async function renderTraceability() {
+  const t = await api("/traceability");
+  const sdot = (st) => `<span class="dot ${bucket(st)==="Done"?"green":bucket(st)==="In Progress"?"yellow":"red"}"></span>`;
+  const gapTable = (rows, cols) => rows.length ? `<div class="tablewrap"><table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map(r=>`<tr><td>${esc(r.key||r.id)}</td><td>${esc(r.title)}</td><td class="cred">${esc(r.reason)}</td></tr>`).join("")}</tbody></table></div>`
+    : `<div class="empty">none — clean ✓</div>`;
+  $("main").innerHTML = `
+    <h2>Traceability coverage</h2>
+    <div class="cards">
+      ${stat(t.summary.releases,"Releases")}
+      ${stat(t.summary.stories,"Stories")}
+      ${stat(t.summary.commits,"Commits")}
+      ${stat(t.summary.prs,"Pull Requests")}
+      ${stat(t.summary.broken_links,"Broken Links", t.summary.broken_links?"cred":"cgreen")}
+    </div>
+    ${t.notes.length?`<div class="card empty">${t.notes.map(n=>"• "+esc(n)).join("<br>")}</div>`:""}
+    <h2>Lineage — release → feature → story → commits / PRs</h2>
+    ${t.chains.length ? t.chains.map(ch => `<div class="card">
+      <div style="font-weight:650">🚀 ${esc(ch.release.name)} <span class="meta" style="color:var(--dim)">${esc((ch.release.target_date||"").slice(0,10))}</span></div>
+      ${ch.features.map(f => `<div class="item">
+        <b>📦 ${f.feature?esc(f.feature.key+" — "+f.feature.title):'<span class="cred">⚠ no feature (broken chain)</span>'}</b>
+        ${f.stories.map(s => `<div class="meta" style="margin-left:14px;margin-top:6px">
+          ${sdot(s.status)}${esc(s.key)} — ${esc(s.title)} <span style="color:var(--dim)">[${esc(s.status)}]</span>
+          ${s.broken?'<span class="badge review">unlinked</span>':""}
+          ${s.commits.length?`<div style="margin-left:18px;color:var(--dim)">↳ commits: ${s.commits.map(c=>esc(c.id)).join(", ")}</div>`:""}
+          ${s.prs.length?`<div style="margin-left:18px;color:var(--dim)">↳ PRs: ${s.prs.map(p=>esc("#"+p.id)).join(", ")}</div>`:""}
+        </div>`).join("")}
+      </div>`).join("")}
+    </div>`).join("") : `<div class="card empty">No releases planned — plan a release to trace its lineage.</div>`}
+    <h2>Broken links</h2>
+    <div class="card"><h2 style="margin-top:0">Stories with no release path (${t.gaps.unlinked_stories.length})</h2>
+      ${gapTable(t.gaps.unlinked_stories, ["Key","Title","Reason"])}</div>
+    <div class="card"><h2 style="margin-top:0">Orphan commits (${t.gaps.orphan_commits.length})</h2>
+      ${gapTable(t.gaps.orphan_commits, ["Commit","Title","Reason"])}</div>
+    <div class="card"><h2 style="margin-top:0">Unlinked PRs (${t.gaps.unlinked_prs.length})</h2>
+      ${gapTable(t.gaps.unlinked_prs, ["PR","Title","Reason"])}</div>`;
+}
+
+// ---------- sync (M2) ----------
+let syncTimer;
+const INTERVALS = [[15,"15 min"],[30,"30 min"],[60,"1 hour"],[120,"2 hours"],[360,"6 hours"],[720,"12 hours"],[1440,"1 day"]];
+async function renderSync() {
+  const [sched, runs] = await Promise.all([api("/sync/schedule"), api("/sync/runs")]);
+  const sdot = (s) => `<span class="dot ${s==="ok"?"green":s==="error"?"red":"yellow"}"></span>`;
+  $("main").innerHTML = `
+    <div class="row"><h2 style="margin:0;flex:1">Sync</h2></div>
+    <div class="card">
+      <div class="row">
+        <label style="color:var(--dim)">Every</label>
+        <select id="syncint" onchange="setSyncInterval(this.value)">
+          ${INTERVALS.map(([m,l])=>`<option value="${m}" ${m===sched.interval_minutes?"selected":""}>${l}</option>`).join("")}
+        </select>
+        <span style="color:var(--dim)">·</span>
+        <button onclick="doSync(null,this)">Sync now</button>
+        <button class="ghost" onclick="doSync('jira',this)">Jira</button>
+        <button class="ghost" onclick="doSync('ado',this)">Azure DevOps</button>
+      </div>
+      <div class="row">
+        <label style="color:var(--dim)">Pause</label>
+        <button class="ghost" onclick="doPause(15)">15 min</button>
+        <button class="ghost" onclick="doPause(30)">30 min</button>
+        <button class="ghost" onclick="doPause(60)">60 min</button>
+        <button class="ghost" onclick="doResume()">Resume</button>
+        <span style="color:var(--dim)">Status:</span> <b id="synccd"></b>
+      </div>
+      <div id="syncout" class="empty"></div>
+    </div>
+    <h2>Recent runs (${runs.length})</h2>
+    <div class="card tablewrap"><table>
+      <thead><tr><th>Source</th><th>Mode</th><th>Status</th><th>Added</th><th>Changed</th><th>Finished</th></tr></thead>
+      <tbody>${runs.map(r=>`<tr>
+        <td>${esc(r.source)}</td><td>${esc(r.mode)}</td>
+        <td>${sdot(r.status)}${esc(r.status)}</td>
+        <td>${r.added ?? 0}</td><td>${r.changed ?? 0}</td><td>${fmtDate(r.finished_at)}</td>
+      </tr>`).join("") || `<tr><td colspan="6" class="empty">no sync runs yet</td></tr>`}</tbody>
+    </table></div>`;
+  startCountdown(sched.paused_until);
+}
+function startCountdown(until) {
+  clearInterval(syncTimer);
+  const tick = () => {
+    const el = $("synccd"); if (!el) { clearInterval(syncTimer); return; }
+    const ms = until ? new Date(until).getTime() - Date.now() : 0;
+    if (!until || ms <= 0) { el.innerHTML = `<span class="cgreen">not paused</span>`; clearInterval(syncTimer); return; }
+    const s = Math.floor(ms/1000);
+    el.innerHTML = `<span class="cyellow">paused — ${Math.floor(s/60)}m ${String(s%60).padStart(2,"0")}s left</span>`;
+  };
+  tick();
+  syncTimer = setInterval(tick, 1000);
+}
+async function setSyncInterval(v) {
+  await fetch("/sync/schedule", { method:"PATCH", headers:{"content-type":"application/json", ...authHeader()}, body: JSON.stringify({ interval_minutes: Number(v) }) });
+}
+async function doSync(source, btn) {
+  btn.disabled = true; $("syncout").textContent = source ? `Syncing ${source}…` : "Syncing…";
+  try { await api("/sync", source ? { sources:[source] } : {}); renderSync(); }
+  catch (e) { $("syncout").innerHTML = `<span class="err">${esc(e.message)}</span>`; btn.disabled = false; }
+}
+async function doPause(minutes) { await api("/sync/pause", { minutes }); renderSync(); }
+async function doResume() { await api("/sync/resume", {}); renderSync(); }
+
+// ---------- sprint health (M3) ----------
+async function renderSprintHealth() {
+  const sprints = await api("/sprints/health");
+  if (!sprints.length) { $("main").innerHTML = `<div class="empty">No sprints found — ingest work items with a sprint field first.</div>`; return; }
+  const scoreCls = (s) => s>=70 ? "cgreen" : s>=40 ? "cyellow" : "cred";
+  const maxVel = Math.max(1, ...sprints.map(s => s.velocity || 0));
+  const velChart = sprints.length > 1 ? `
+    <h2>Velocity by sprint (done points)</h2>
+    <div class="card">${sprints.map(s => `
+      <div class="row" style="margin:6px 0">
+        <div style="width:120px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(s.sprint)}</div>
+        <div style="flex:1">${bar(Math.round((s.velocity/maxVel)*100))}</div>
+        <b style="width:40px;text-align:right">${s.velocity}</b>
+      </div>`).join("")}</div>` : "";
+  const card = (s) => `
+    <div class="card">
+      <div class="row" style="margin:0 0 12px">
+        <h2 style="margin:0;flex:1">${esc(s.sprint)}</h2>
+        <span class="stat ${scoreCls(s.health_score)}" style="padding:6px 14px;font-weight:700">Health ${s.health_score}</span>
+      </div>
+      <div class="cards">
+        ${stat(s.velocity, "Velocity")}
+        ${stat(s.committed_points, "Committed")}
+        ${stat(s.wip, "WIP")}
+        ${stat(s.blocked, "Blocked", s.blocked>0?"cred":"")}
+        <div class="stat"><div class="row" style="margin:4px 0">${bar(s.pct_done)}<b>${s.pct_done}%</b></div><div class="l">% Done</div></div>
+        ${stat(s.cycle_time_days!=null ? s.cycle_time_days+" d" : "—", "Cycle Time")}
+      </div>
+      <h2>Aging in-progress (idle > 5d)</h2>
+      ${s.aging.length ? `<div class="tablewrap"><table>
+        <thead><tr><th>Key</th><th>Title</th><th>Days idle</th></tr></thead>
+        <tbody>${s.aging.map(a => `<tr><td>${esc(a.key)}</td><td>${esc(a.title)}</td><td class="cred">${a.days}</td></tr>`).join("")}</tbody>
+      </table></div>` : `<div class="empty">none — healthy ✓</div>`}
+      ${s.notes && s.notes.length ? `<div class="meta" style="margin-top:10px">${s.notes.map(n=>"• "+esc(n)).join("<br>")}</div>` : ""}
+    </div>`;
+  $("main").innerHTML = velChart + sprints.map(card).join("");
+}
+
+// ---------- auth overlay ----------
+let registerMode = false;
+function showLogin(){ $("loginOverlay").style.display = "flex"; }
+function hideLogin(){ $("loginOverlay").style.display = "none"; }
+function toggleRegister(){
+  registerMode = !registerMode;
+  $("li_tenant_wrap").style.display = registerMode ? "" : "none";
+  $("li_submit").textContent = registerMode ? "Register + Login" : "Login";
+  $("li_toggle").textContent = registerMode ? "back to login" : "register a tenant";
+}
+async function submitLogin(){
+  $("li_err").textContent = "";
+  const email = $("li_email").value.trim(), password = $("li_pw").value;
+  try {
+    if (registerMode) await api("/auth/register", { tenant_name: $("li_tenant").value.trim(), email, password });
+    const r = await api("/auth/login", { email, password });
+    localStorage.setItem("db_token", r.token);
+    hideLogin();
+    boot();
+  } catch (e) { $("li_err").textContent = e.message; }
+}
+async function signOut(){ try { await api("/auth/logout", {}); } catch {} localStorage.removeItem("db_token"); location.reload(); }
+
+// ---------- governance scorecard (M11, flagship rollup) ----------
+async function renderGovernance() {
+  const g = await api("/governance/scorecard");
+  const gcls = (s) => s>=80 ? "cgreen" : s>=60 ? "cyellow" : "cred";
+  const d = g.dora;
+  const doraLine = (label, obj, fmt) => obj && obj.value!=null
+    ? `<div class="row" style="margin:0"><b>${label}:</b> <span>${fmt?fmt(obj.value):esc(String(obj.value))}${obj.unit?" "+esc(obj.unit):""}</span> <span class="meta" style="font-family:var(--mono)">${esc(obj.evidence||"")}</span></div>`
+    : `<div class="row" style="margin:0"><b>${label}:</b> <span class="meta">—</span> <span class="meta">${esc((obj&&obj.note)||"")}</span></div>`;
+  $("main").innerHTML = `
+    <h2>Governance scorecard</h2>
+    <div class="card" style="display:flex;align-items:center;gap:24px;flex-wrap:wrap">
+      <div style="text-align:center">
+        <div class="n ${gcls(g.overall)}" style="font-size:52px;font-weight:750;line-height:1">${g.overall}</div>
+        <div class="l">overall / 100</div>
+      </div>
+      <div class="n ${gcls(g.overall)}" style="font-size:40px;font-weight:750">${esc(g.grade)}</div>
+      <span class="vpill">confidence ${g.confidence}%</span>
+    </div>
+    <h2>Sub-scores</h2>
+    <div class="card">
+      ${g.subscores.map(s => `<div class="item" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <b style="min-width:120px">${esc(s.label)}</b>
+        <span class="badge ${gcls(s.score)}" ${s.inputs_present?"":'style="opacity:.4"'}>${esc(s.grade)}</span>
+        ${s.inputs_present ? bar(s.score) : ""}
+        <span class="meta" style="min-width:38px">${s.inputs_present ? s.score : ""}</span>
+        <span class="meta" style="font-family:var(--mono);flex:1">${esc(s.evidence||"")}</span>
+        ${s.inputs_present ? "" : `<span class="badge review" style="opacity:.7">not scored — ${esc(s.note||"no input")}</span>`}
+      </div>`).join("")}
+    </div>
+    <h2>DevOps / DORA</h2>
+    <div class="card" style="display:flex;flex-direction:column;gap:8px">
+      ${doraLine("Deployment frequency", d.deployment_frequency)}
+      ${doraLine("Lead time (days)", d.lead_time_days)}
+      ${doraLine("Change failure rate", d.change_failure_rate)}
+      ${doraLine("MTTR (hours)", d.mttr_hours)}
+    </div>
+    ${(g.notes||[]).map(n => `<div class="empty">${esc(n)}</div>`).join("")}`;
+}
+
+// ---------- git & PR governance (M12) ----------
+async function renderGitGov() {
+  const g = await api("/governance/git");
+  const gcls = (s) => s>=80 ? "cgreen" : s>=50 ? "cyellow" : "cred";
+  const c = g.commits, p = g.prs;
+  const notConnected = !g.connected;
+  $("main").innerHTML = `
+    <h2>Git &amp; PR governance</h2>
+    ${notConnected ? `<div class="card" style="border-color:var(--line2)">
+      <b class="cyellow">No repo connected</b> — showing empty Git governance.
+      <div class="meta">Connect Azure DevOps Git or set <code>GIT_REPO_PATH</code> to populate commit and PR linkage.</div>
+    </div>` : ""}
+    <div class="cards">
+      ${stat(g.score, "Git Score", gcls(g.score))}
+    </div>
+    <h2>Commits</h2>
+    <div class="cards">
+      ${stat(c.total, "Commits")}
+      <div class="stat"><div class="row" style="margin:4px 0">${bar(c.linked_pct)}<b>${c.linked_pct}%</b></div><div class="l">Linked (${c.linked})</div></div>
+      ${stat(c.orphan, "Orphans", c.orphan>0 ? "cred" : "")}
+      <div class="stat"><div class="row" style="margin:4px 0">${bar(c.conventional_pct)}<b>${c.conventional_pct}%</b></div><div class="l">Conventional</div></div>
+    </div>
+    <h2>Pull requests</h2>
+    ${(p.total===0 && notConnected) ? `<div class="card empty">Connect a repo to see PR linkage, reviewer coverage and drafts.</div>` : `
+    <div class="cards">
+      ${stat(p.total, "PRs")}
+      <div class="stat"><div class="row" style="margin:4px 0">${bar(p.linked_pct)}<b>${p.linked_pct}%</b></div><div class="l">Linked (${p.linked})</div></div>
+      <div class="stat"><div class="row" style="margin:4px 0">${bar(p.reviewer_coverage_pct)}<b>${p.reviewer_coverage_pct}%</b></div><div class="l">Reviewer Coverage</div></div>
+      ${stat(p.drafts, "Drafts", p.drafts>0 ? "cyellow" : "")}
+    </div>`}
+    ${g.orphan_commits && g.orphan_commits.length ? `
+    <h2>Orphan commits (${g.orphan_commits.length}${g.orphan_commits.length>=20 ? "+" : ""})</h2>
+    <div class="card tablewrap"><table>
+      <thead><tr><th>Commit</th><th>Title</th></tr></thead>
+      <tbody>${g.orphan_commits.map(o => `<tr><td>${esc(o.id)}</td><td>${esc(o.title)}</td></tr>`).join("")}</tbody>
+    </table></div>` : ""}
+    ${(g.notes||[]).map(n => `<div class="empty">${esc(n)}</div>`).join("")}`;
+}
+
+async function boot(){
+  const me = await api("/auth/me").catch(() => ({ authEnabled:false, user:null }));
+  if (me.authEnabled && !me.user) { showLogin(); return; }
+  if (me.authEnabled && !$("signout")) {
+    const a = document.createElement("a");
+    a.id = "signout"; a.textContent = "sign out"; a.onclick = signOut;
+    a.style.cssText = "cursor:pointer;color:var(--dim);font-size:13px;margin-left:6px";
+    document.querySelector("header .row").appendChild(a);
+  }
+  loadVersion();
+  loadProjects();
+  loadLlmProvider();
+  setMode(mode); // paints the V1/V2 switch + renders nav for the active mode
+}
+
+// ---------- Boards (native ALM) ----------
+// One parameterized Kanban = every board (Scrum/Kanban/Bug/QA/…): pick a type, columns are that
+// type's workflow, drag a card to transition. A board is a saved query, not a module.
+let almTypes = null, boardType = "story";
+async function renderBoard() {
+  if (!almTypes) almTypes = await api("/alm/types");
+  const def = almTypes.find(t => t.type === boardType) || almTypes.find(t => t.type === "story");
+  boardType = def.type;
+  const items = await api(`/alm/items?type=${encodeURIComponent(boardType)}`);
+  const states = def.states;
+  const byState = Object.fromEntries(states.map(s => [s, []]));
+  for (const it of items) (byState[it.state] || (byState[it.state] = [])).push(it);
+  const icon = (t) => (almTypes.find(x => x.type === t) || {}).icon || "•";
+  const prio = (p) => p ? `<span class="tierbadge t-${p==="high"?"executive":p==="low"?"automation":"engineering"}">${esc(p)}</span>` : "";
+  const childTypes = almTypes.filter(t => (t.parents||[]).includes(boardType)).map(t => t.type);
+  const addChild = childTypes.length ? `<button class="ghost" title="add ${childTypes.join(" / ")}" style="padding:1px 7px;font-size:12px" onclick="event.stopPropagation();openCreate('${childTypes[0]}','ID',${JSON.stringify(childTypes).replace(/"/g,"&quot;")})">+ ${esc(childTypes[0])}</button>` : "";
+  const card = (it) => `<div class="kcard" draggable="true" ondragstart="event.dataTransfer.setData('id','${it.id}')" onclick="openItem('${it.id}')">
+      <div style="font-weight:600;font-size:13px">${esc(it.title)}</div>
+      <div style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        ${prio(it.priority)}${it.story_points!=null?`<span class="evtchip">${it.story_points} pts</span>`:""}
+        <span style="color:var(--dim);font-size:11px;font:11px var(--mono)">${it.id.replace('wi_','#')}</span>
+        ${addChild.replace("'ID'","'"+it.id+"'")}
+      </div></div>`;
+  const col = (s) => `<div class="kcol" ondragover="event.preventDefault()" ondrop="dropCard(event,'${s}')">
+      <div class="kcolhead">${esc(s)} <span style="color:var(--dim)">${byState[s].length}</span></div>
+      ${byState[s].map(card).join("") || `<div class="empty" style="font-size:12px">—</div>`}</div>`;
+
+  // Quick-add parent is a dropdown of the actual valid parents (no more pasting an id).
+  const parentTypes = def.parents || [];
+  let parentField = `<input id="qcParent" type="hidden" value="">`;
+  if (parentTypes.length) {
+    const plists = await Promise.all(parentTypes.map(p => api(`/alm/items?type=${encodeURIComponent(p)}`)));
+    const popts = plists.flat().map(i => `<option value="${i.id}">${esc(i.type)}: ${esc(i.title)}</option>`).join("");
+    parentField = `<select id="qcParent" style="min-width:170px" title="parent (${esc(parentTypes.join("/"))})"><option value="">${popts?"parent…":"— no "+esc(parentTypes.join("/"))+" yet —"}</option>${popts}</select>`;
+  }
+
+  $("main").innerHTML = `
+    <h2>Boards <span class="vpill">native ALM</span></h2>
+    <div class="card">
+      <div class="row">
+        <label style="color:var(--dim);font-size:13px">Type</label>
+        <select onchange="boardType=this.value;nav('board')">${almTypes.map(t=>`<option value="${t.type}" ${t.type===boardType?"selected":""}>${t.icon} ${t.type}</option>`).join("")}</select>
+        <input id="qcTitle" placeholder="new ${esc(boardType)} title…" style="flex:1;min-width:200px" onkeydown="if(event.key==='Enter')quickCreate()">
+        ${parentField}
+        <button onclick="quickCreate()">+ add</button>
+        <button class="ghost" onclick="openCreate(boardType)">＋ New ${esc(boardType)} (details)…</button>
+      </div>
+      <div id="qcErr" class="err" style="font-size:13px;margin-top:6px"></div>
+      <div style="color:var(--dim);font-size:12px;margin-top:4px">Drag a card between columns to change its ${esc(boardType)} state. Allowed parents: ${def.parents.length?def.parents.join(", "):"none (top level)"}.</div>
+    </div>
+    <div class="kboard">${states.map(col).join("")}</div>`;
+}
+async function dropCard(e, state) {
+  e.preventDefault();
+  const id = e.dataTransfer.getData("id"); if (!id) return;
+  try { await api(`/alm/items/${id}/transition`, { state }); renderBoard(); }
+  catch (err) { alert(err.message); }
+}
+async function quickCreate() {
+  const title = $("qcTitle").value.trim(); if (!title) return;
+  const parent_id = $("qcParent").value.trim() || undefined;
+  try { await api("/alm/items", { type: boardType, title, parent_id }); renderBoard(); }
+  catch (e) { $("qcErr").textContent = e.message; }
+}
+// ---------- modal helpers ----------
+function openModal(html){ $("modalCard").innerHTML = html; $("modalOverlay").style.display = "flex"; }
+function closeModal(){ $("modalOverlay").style.display = "none"; $("modalCard").innerHTML = ""; }
+
+// ---------- rich create dialog ----------
+// type: work type to create · parentId: prefill parent · allowTypes: restrict the type dropdown (contextual add)
+async function openCreate(type, parentId, allowTypes){
+  if (!almTypes) almTypes = await api("/alm/types");
+  const types = allowTypes && allowTypes.length ? almTypes.filter(t=>allowTypes.includes(t.type)) : almTypes;
+  const cur = () => almTypes.find(t=>t.type===$("ncType").value) || almTypes.find(t=>t.type===type) || types[0];
+  openModal(`
+    <h2 style="margin:0 0 12px">＋ New work item</h2>
+    <label class="fl">Type</label>
+    <select id="ncType" style="width:100%;margin:2px 0 10px" onchange="ncParents()">${types.map(t=>`<option value="${t.type}" ${t.type===type?"selected":""}>${t.icon} ${t.type}</option>`).join("")}</select>
+    <label class="fl">Title</label>
+    <input id="ncTitle" placeholder="what needs doing" style="width:100%;margin:2px 0 10px" onkeydown="if(event.key==='Enter')submitCreate()">
+    <label class="fl">Parent</label>
+    <div id="ncParentWrap" style="margin:2px 0 10px"></div>
+    <label class="fl">Description</label>
+    <textarea id="ncDesc" rows="3" placeholder="context, intent" style="width:100%;margin:2px 0 10px"></textarea>
+    <div class="row" style="gap:10px">
+      <div style="flex:1"><label class="fl">Priority</label>
+        <select id="ncPrio" style="width:100%"><option value="">—</option><option>high</option><option>medium</option><option>low</option></select></div>
+      <div style="width:110px"><label class="fl">Story points</label>
+        <input id="ncPts" type="number" min="0" step="1" style="width:100%"></div>
+      <div style="flex:1"><label class="fl">Assignee</label>
+        <input id="ncAssignee" placeholder="name" style="width:100%"></div>
+    </div>
+    <label class="fl" style="margin-top:10px">Acceptance criteria <span style="color:var(--dim)">(one per line)</span></label>
+    <textarea id="ncAC" rows="3" placeholder="Given… When… Then…" style="width:100%;margin:2px 0 10px"></textarea>
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:6px">
+      <span id="ncErr" class="err" style="font-size:13px;flex:1"></span>
+      <button class="ghost" onclick="closeModal()">Cancel</button>
+      <button onclick="submitCreate()">Create</button>
+    </div>`);
+  await ncParents(parentId);
+}
+// Populate the parent dropdown with existing items of the selected type's valid parent types.
+async function ncParents(preselect){
+  const def = almTypes.find(t=>t.type===$("ncType").value); if (!def) return;
+  const parents = def.parents || [];
+  if (!parents.length){ $("ncParentWrap").innerHTML = `<div class="empty" style="font-size:12px">top-level — no parent</div>`; return; }
+  const lists = await Promise.all(parents.map(p=>api(`/alm/items?type=${encodeURIComponent(p)}`)));
+  const opts = lists.flat().map(i=>`<option value="${i.id}" ${i.id===preselect?"selected":""}>${esc(i.type)}: ${esc(i.title)}</option>`).join("");
+  $("ncParentWrap").innerHTML = `<select id="ncParent" style="width:100%">${opts || `<option value="">— create a ${esc(parents.join("/"))} first —</option>`}</select>`;
+}
+async function submitCreate(){
+  const type = $("ncType").value, title = $("ncTitle").value.trim();
+  if (!title){ $("ncErr").textContent = "title required"; return; }
+  const ac = $("ncAC").value.split("\n").map(s=>s.trim()).filter(Boolean);
+  const pts = $("ncPts").value.trim();
+  const body = { type, title,
+    parent_id: ($("ncParent")||{}).value || undefined,
+    description: $("ncDesc").value.trim() || undefined,
+    priority: $("ncPrio").value || undefined,
+    story_points: pts===""?undefined:Number(pts),
+    assignee: $("ncAssignee").value.trim() || undefined,
+    acceptance_criteria: ac.length?ac:undefined };
+  try { const it = await api("/alm/items", body); closeModal(); boardType = type; renderBoard(); }
+  catch (e){ $("ncErr").textContent = e.message; }
+}
+
+// ---------- item detail modal (edit · traceability · test execution) ----------
+async function openItem(id){
+  const [it, trace] = await Promise.all([api(`/alm/items/${id}`), api(`/alm/items/${id}/trace`)]);
+  const traceLine = trace.score==null ? (trace.note||"n/a") : `${trace.score}% · missing: ${trace.missing.join(", ")||"none"}`;
+  const ac = Array.isArray(it.acceptance_criteria)?it.acceptance_criteria:[];
+  let testPanel = "";
+  if (it.type === "test_case"){
+    const results = await api(`/alm/test/results?test_case_id=${id}`).catch(()=>[]);
+    testPanel = `
+      <h3 style="margin:14px 0 6px">Run test</h3>
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <select id="trStatus"><option value="passed">passed</option><option value="failed">failed</option><option value="blocked">blocked</option></select>
+        <input id="trEnv" placeholder="environment (e.g. staging)" style="flex:1;min-width:140px">
+        <label style="font-size:12px;color:var(--dim)"><input type="checkbox" id="trDefect"> defect on fail</label>
+        <button onclick="runTest('${id}')">Record run</button>
+      </div>
+      <input id="trNote" placeholder="note (optional)" style="width:100%;margin:6px 0 0">
+      <div id="trErr" class="err" style="font-size:13px"></div>
+      <div style="margin-top:8px">${results.map(r=>`<div class="item"><span class="badge ${r.status==="passed"?"auto":r.status==="blocked"?"flagged":"review"}">${esc(r.status)}</span>
+        <span class="meta">${esc(r.environment||"—")} · ${fmtDate(r.at)}${r.note?" · "+esc(r.note):""}</span></div>`).join("") || `<div class="empty" style="font-size:12px">no runs yet</div>`}</div>`;
+  }
+  openModal(`
+    <div class="row" style="justify-content:space-between;align-items:baseline">
+      <h2 style="margin:0">${(almTypes.find(t=>t.type===it.type)||{}).icon||"•"} ${esc(it.title)}</h2>
+      <span style="color:var(--dim);font:11px var(--mono)">${it.id.replace('wi_','#')}</span>
+    </div>
+    <div class="meta" style="margin:4px 0 12px">${esc(it.type)} · state <b>${esc(it.state||it.status||"—")}</b>${it.priority?" · "+esc(it.priority):""}${it.story_points!=null?" · "+it.story_points+" pts":""}${it.assignee?" · "+esc(it.assignee):""}</div>
+    <div class="badge ${trace.score>=80?"auto":trace.score>=50?"flagged":"review"}">traceability ${traceLine}</div>
+    ${it.description?`<p style="margin:12px 0;white-space:pre-wrap">${esc(it.description)}</p>`:""}
+    ${ac.length?`<label class="fl">Acceptance criteria</label><ul style="margin:4px 0 0">${ac.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>`:""}
+    <h3 style="margin:14px 0 6px">Edit</h3>
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      <input id="edTitle" value="${esc(it.title)}" style="flex:1;min-width:180px">
+      <select id="edState">${(almTypes.find(t=>t.type===it.type)||{states:[]}).states.map(s=>`<option ${s===it.state?"selected":""}>${esc(s)}</option>`).join("")}</select>
+      <select id="edPrio"><option value="">priority —</option>${["high","medium","low"].map(p=>`<option ${p===it.priority?"selected":""}>${p}</option>`).join("")}</select>
+      <button onclick="saveItem('${id}')">Save</button>
+    </div>
+    <div id="edErr" class="err" style="font-size:13px"></div>
+    ${testPanel}
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="ghost" onclick="closeModal()">Close</button></div>`);
+}
+async function saveItem(id){
+  try { await api(`/alm/items/${id}`, { title:$("edTitle").value.trim(), state:$("edState").value, priority:$("edPrio").value||undefined }); closeModal(); renderBoard(); }
+  catch (e){ $("edErr").textContent = e.message; }
+}
+async function runTest(id){
+  try { await api("/alm/test/run", { test_case_id:id, status:$("trStatus").value, environment:$("trEnv").value||undefined, note:$("trNote").value||undefined, create_defect:$("trDefect").checked });
+    openItem(id); }
+  catch (e){ $("trErr").textContent = e.message; }
+}
+
+// ---------- Repos (Azure-Repos-like GitHub-link wrapper) ----------
+async function renderRepos(){
+  const st = await api("/repos");
+  if (!st.connected){
+    $("main").innerHTML = `
+      <h2>Repos <span class="vpill">GitHub</span></h2>
+      <div class="card" style="max-width:560px">
+        <h3 style="margin-top:0">Connect a GitHub repository</h3>
+        <div style="color:var(--dim);font-size:13px;margin-bottom:10px">Paste the repo link — Vaxoora acts as your repo hub (commits, pull requests, branches), linking each to its work items. Read-only except opening PRs (human-approved).</div>
+        <input id="rcUrl" placeholder="https://github.com/owner/repo" style="width:100%;margin:4px 0">
+        <input id="rcToken" type="password" placeholder="access token (optional — falls back to GITHUB_TOKEN)" style="width:100%;margin:4px 0">
+        <div class="row" style="justify-content:flex-end;gap:8px;margin-top:8px"><span id="rcErr" class="err" style="font-size:13px;flex:1"></span><button onclick="repoConnect()">Connect</button></div>
+      </div>`;
+    return;
+  }
+  const c = st.connection;
+  $("main").innerHTML = `
+    <div class="row" style="justify-content:space-between;align-items:baseline">
+      <h2 style="margin:0">🌿 ${esc(c.owner)}/${esc(c.repo)}</h2>
+      <div class="row" style="gap:10px"><a href="${esc(c.repo_url)}" target="_blank" rel="noopener" style="font-size:13px">open on GitHub ↗</a><button class="ghost" onclick="repoDisconnect()">Disconnect</button></div>
+    </div>
+    <div class="meta" style="margin:4px 0 14px">${st.configured?'<span class="dot green"></span>connected':'<span class="dot red"></span>token missing'} · ${c.has_token?"token stored":c.uses_env_token?"using GITHUB_TOKEN":"no token"} · connected ${fmtDate(c.connected_at)}</div>
+    <h3>Open a pull request</h3>
+    <div class="card"><div class="row" style="gap:8px;flex-wrap:wrap">
+      <input id="prTitle" placeholder="PR title" style="flex:1;min-width:180px">
+      <select id="prHead"><option value="">source branch…</option></select>
+      <span style="color:var(--dim)">→</span>
+      <select id="prBase"></select>
+      <button onclick="repoCreatePR()">Create PR</button>
+    </div><input id="prBody" placeholder="description (optional)" style="width:100%;margin:6px 0 0"><div id="prErr" class="err" style="font-size:13px"></div></div>
+    <div id="repoSections"><div class="empty">loading commits, pull requests, branches…</div></div>`;
+  // load the three panels; a failure in one (e.g. bad token) shows inline, connection persists
+  const [commits, pulls, branches] = await Promise.all([
+    api("/repos/commits").catch(e=>({error:e.message})),
+    api("/repos/pulls").catch(e=>({error:e.message})),
+    api("/repos/branches").catch(e=>({error:e.message})),
+  ]);
+  if (Array.isArray(branches)){
+    const opts = branches.map(b=>`<option>${esc(b.name)}</option>`).join("");
+    $("prHead").innerHTML = `<option value="">source branch…</option>`+opts;
+    $("prBase").innerHTML = branches.map(b=>`<option ${b.name==="main"||b.name==="master"?"selected":""}>${esc(b.name)}</option>`).join("");
+  }
+  const keys = (arr)=> (arr||[]).map(k=>`<span class="evtchip">${esc(k)}</span>`).join("") || `<span style="color:var(--dim);font-size:11px">unlinked</span>`;
+  const sec = (title, body)=>`<h3 style="margin:16px 0 6px">${title}</h3><div class="card">${body}</div>`;
+  const errOr = (data, render)=> data.error ? `<div class="err" style="font-size:13px">${esc(data.error)}</div>` : render(data);
+  $("repoSections").innerHTML =
+    sec(`Pull requests`, errOr(pulls, p=> p.length?p.map(pr=>`<div class="item">
+        <a href="${esc(pr.external_ref)}" target="_blank" rel="noopener"><b>#${esc(pr.id)}</b> ${esc(pr.title)}</a>
+        <span class="badge ${pr.status==="merged"?"auto":pr.status==="open"?"flagged":"review"}">${esc(pr.status)}</span>
+        <div class="meta">${esc(pr.source_branch||"?")} → ${esc(pr.target_branch||"?")} · ${esc(pr.author||"—")} · reviewers ${pr.reviewers} · ${keys(pr.linked_keys)}</div>
+      </div>`).join(""):`<div class="empty">no pull requests</div>`)) +
+    sec(`Commits`, errOr(commits, cs=> cs.length?cs.slice(0,50).map(c=>`<div class="item">
+        <a href="${esc(c.external_ref)}" target="_blank" rel="noopener"><span style="font:11px var(--mono)">${esc(String(c.id).slice(0,8))}</span></a> ${esc(c.title)}
+        <div class="meta">${esc(c.author||"—")} · ${fmtDate(c.at)} · ${keys(c.linked_keys)}</div>
+      </div>`).join(""):`<div class="empty">no commits</div>`)) +
+    sec(`Branches`, errOr(branches, bs=> bs.length?bs.map(b=>`<div class="item"><b>${esc(b.name)}</b>${b.protected?` <span class="badge auto">protected</span>`:""}</div>`).join(""):`<div class="empty">no branches</div>`));
+}
+async function repoConnect(){
+  try { await api("/repos/connect", { repo_url:$("rcUrl").value.trim(), token:$("rcToken").value.trim()||undefined }); renderRepos(); }
+  catch (e){ $("rcErr").textContent = e.message; }
+}
+async function repoDisconnect(){
+  if (!confirm("Disconnect this repository?")) return;
+  await fetch("/repos/connect", { method:"DELETE", headers:{ ...authHeader() } }); renderRepos();
+}
+async function repoCreatePR(){
+  const title = $("prTitle").value.trim(), head = $("prHead").value;
+  if (!title || !head){ $("prErr").textContent = "title and source branch required"; return; }
+  try { const pr = await api("/repos/pulls", { title, head, base:$("prBase").value, body:$("prBody").value||undefined });
+    $("prErr").innerHTML = `<span style="color:var(--ok,#3a7)">opened PR #${esc(pr.id)}</span>`; renderRepos(); }
+  catch (e){ $("prErr").textContent = e.message; }
+}
+
+// ---------- AI Agents (EDOS / V2) ----------
+// Radial org chart — self-contained SVG (no D3). Tree via escalates_to: CEO → CxOs → agents.
+const TIER_COLOR = { executive: "var(--accent)", engineering: "#5e5ce6", automation: "#86868b" };
+function orgChartSVG(agents) {
+  const childrenOf = (id) => agents.filter(a => a.escalates_to === id);
+  const root = agents.find(a => !a.escalates_to) || agents[0];
+  const RING = 175;
+  const totalLeaves = agents.filter(a => childrenOf(a.id).length === 0).length || 1;
+  const step = (2 * Math.PI) / totalLeaves;
+  const pos = new Map();
+  let leaf = 0, maxDepth = 0;
+  (function layout(id, depth) {
+    maxDepth = Math.max(maxDepth, depth);
+    const ch = childrenOf(id);
+    let ang;
+    if (!ch.length) { ang = leaf * step; leaf++; }
+    else ang = ch.map(c => layout(c.id, depth + 1)).reduce((s, a) => s + a, 0) / ch.length;
+    const R = depth * RING, t = ang - Math.PI / 2;
+    pos.set(id, { ang, depth, R, x: Math.cos(t) * R, y: Math.sin(t) * R });
+    return ang;
+  })(root.id, 0);
+
+  const size = (maxDepth * RING + 150);
+  const byId = new Map(agents.map(a => [a.id, a]));
+  const links = agents.filter(a => a.escalates_to && pos.has(a.escalates_to)).map(a => {
+    const c = pos.get(a.id), p = pos.get(a.escalates_to);
+    // radial curve: bow toward centre through a control at the parent's radius
+    return `<path d="M${c.x.toFixed(1)},${c.y.toFixed(1)} Q${(p.x * 0.55).toFixed(1)},${(p.y * 0.55).toFixed(1)} ${p.x.toFixed(1)},${p.y.toFixed(1)}" fill="none" stroke="${TIER_COLOR[a.tier]}" stroke-opacity="${a.enabled ? .28 : .08}" stroke-width="1"/>`;
+  }).join("");
+
+  const nodes = agents.map(a => {
+    const p = pos.get(a.id); if (!p) return "";
+    const r = p.depth === 0 ? 9 : p.depth === 1 ? 6 : 3;
+    const fill = TIER_COLOR[a.tier];
+    const op = a.enabled ? 1 : .25;
+    let label = "";
+    if (p.depth <= 1) {
+      const deg = (p.ang * 180 / Math.PI) - 90, flip = deg > 90 || deg < -90;
+      const lr = p.R + (p.depth === 0 ? 0 : 12), t = p.ang - Math.PI / 2;
+      const lx = p.depth === 0 ? 0 : Math.cos(t) * lr, ly = p.depth === 0 ? 20 : Math.sin(t) * lr;
+      const fs = p.depth === 0 ? 14 : 11;
+      if (p.depth === 0) label = `<text x="0" y="${ly}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="var(--fg)">${esc(a.name)}</text>`;
+      else label = `<text transform="translate(${lx.toFixed(1)},${ly.toFixed(1)}) rotate(${(flip ? deg + 180 : deg).toFixed(1)})" text-anchor="${flip ? "end" : "start"}" font-size="${fs}" font-weight="600" fill="var(--dim)" dy=".32em">${esc(a.name.replace(/^Chief /, "C").replace(/ Officer$/, "O"))}</text>`;
+    } else {
+      const deg = (p.ang * 180 / Math.PI) - 90, flip = deg > 90 || deg < -90;
+      const lr = p.R + 9, t = p.ang - Math.PI / 2, lx = Math.cos(t) * lr, ly = Math.sin(t) * lr;
+      label = `<text transform="translate(${lx.toFixed(1)},${ly.toFixed(1)}) rotate(${(flip ? deg + 180 : deg).toFixed(1)})" text-anchor="${flip ? "end" : "start"}" font-size="7" fill="#86868b" fill-opacity="${op}" dy=".32em">${esc(a.name)}</text>`;
+    }
+    return `<g><title>${esc(a.name)} — ${esc(a.dept)} · ${esc(a.tier)}${a.external ? " · human-gated" : ""}</title><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${fill}" fill-opacity="${op}" stroke="var(--card)" stroke-width="1"/>${a.external ? `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r + 2.5}" fill="none" stroke="var(--yellow)" stroke-opacity="${op}" stroke-width="1"/>` : ""}${label}</g>`;
+  }).join("");
+
+  const rings = [1, 2].filter(d => d <= maxDepth).map(d => `<circle cx="0" cy="0" r="${d * RING}" fill="none" stroke="var(--fg)" stroke-opacity=".06"/>`).join("");
+  return `<svg viewBox="${-size} ${-size} ${size * 2} ${size * 2}" style="width:100%;height:auto;max-height:78vh" role="img" aria-label="Agent organization chart">${rings}${links}${nodes}</svg>`;
+}
+
+async function renderAgents() {
+  const [agents, runs, events] = await Promise.all([api("/agents"), api("/agents/runs"), api("/agents/events")]);
+  const enabled = agents.filter(a => a.enabled).length;
+  const external = agents.filter(a => a.external).length;
+  const stat = (n, l, cls="") => `<div class="stat"><div class="n ${cls}">${n}</div><div class="l">${l}</div></div>`;
+  const evtTypes = ["story.created","backlog.refined","architecture.reviewed","security.cleared","test.planned","docs.updated","release.planned"];
+
+  // group agents by department, preserving org-chart order
+  const byDept = {};
+  for (const a of agents) (byDept[a.dept] ||= []).push(a);
+  const tier = (t) => `<span class="tierbadge t-${t}">${t}</span>`;
+  const chips = (arr) => arr.length ? arr.map(e => `<span class="evtchip">${esc(e)}</span>`).join("") : `<span style="color:var(--dim);font-size:11px">—</span>`;
+  const agentRow = (a) => `
+    <tr>
+      <td><b>${esc(a.name)}</b> ${a.external ? `<span class="humanpill" title="External action — always human-approved, never auto-applies">human-gated</span>` : ""}</td>
+      <td>${tier(a.tier)}</td>
+      <td>${chips(a.subscribes)}</td>
+      <td>${chips(a.emits)}</td>
+      <td><label class="switch" style="cursor:pointer"><input type="checkbox" ${a.enabled?"checked":""} onchange="toggleAgent('${a.id}', this.checked)"> ${a.enabled?"on":"off"}</label></td>
+    </tr>`;
+  const deptCard = (dept) => `
+    <details class="card" ${dept==="Product"||dept==="Executive Office"?"open":""}>
+      <summary style="cursor:pointer;font-weight:650">${esc(dept)} <span style="color:var(--dim);font-weight:400">· ${byDept[dept].length} agents</span></summary>
+      <div class="tablewrap" style="margin-top:10px"><table>
+        <thead><tr><th>Agent</th><th>Tier→Model</th><th>Reacts to</th><th>Emits</th><th>Enabled</th></tr></thead>
+        <tbody>${byDept[dept].map(agentRow).join("")}</tbody></table></div>
+    </details>`;
+
+  const runRow = (r) => `<tr>
+    <td>${esc(r.agent_id)}</td><td><span class="evtchip">${esc(r.event_type)}</span></td>
+    <td>${tier(r.tier)}</td><td style="font:12px var(--mono);color:var(--dim)">${esc(r.model)}</td>
+    <td>${r.confidence}%</td><td>${r.needs_human?`<span class="humanpill">needs human</span>`:`<span style="color:var(--green)">auto</span>`}</td></tr>`;
+
+  $("main").innerHTML = `
+    <h2>AI Agents <span class="vpill">EDOS</span></h2>
+    <p style="color:var(--dim);margin:-6px 0 14px;max-width:70ch">An autonomous delivery organization: ${agents.length} agents across ${Object.keys(byDept).length} departments, wired to an event bus. Emitting an event cascades through every subscribed agent. Every output passes the same verification gate as Core; external actions stay human-approved.</p>
+    <div class="cards">
+      ${stat(agents.length, "Agents")}
+      ${stat(enabled, "Enabled", "auto")}
+      ${stat(external, "Human-gated")}
+      ${stat(runs.length, "Recent runs")}
+    </div>
+    <details class="card" open>
+      <summary style="cursor:pointer;font-weight:650">Organization chart <span style="color:var(--dim);font-weight:400">· ${agents.length} agents · hover a node for detail</span></summary>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:8px 0 4px;color:var(--dim);font-size:12px">
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent);vertical-align:middle"></span> Executive · Opus</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#5e5ce6;vertical-align:middle"></span> Engineering · Sonnet</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#86868b;vertical-align:middle"></span> Automation · Haiku</span>
+        <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--yellow);vertical-align:middle"></span> Human-gated (never auto-applies)</span>
+      </div>
+      ${orgChartSVG(agents)}
+    </details>
+    <div class="card">
+      <b>Emit an event</b>
+      <div class="row" style="margin-top:8px">
+        <select id="evtType">${evtTypes.map(t=>`<option>${t}</option>`).join("")}</select>
+        <button id="emitBtn" onclick="emitEvent(this)">Emit → cascade</button>
+        <span style="color:var(--dim);font-size:13px">Try <code>story.created</code> — watch it flow Backlog → Architecture → Security → Test → Docs → Release → Exec → CEO.</span>
+      </div>
+      <div id="emitOut" class="empty" style="margin-top:10px">No event emitted yet.</div>
+    </div>
+    <h3 style="margin:18px 0 8px">Organization</h3>
+    ${Object.keys(byDept).map(deptCard).join("")}
+    <h3 style="margin:18px 0 8px">Recent agent runs</h3>
+    <div class="card ${runs.length?"":"empty"}">${runs.length ? `<div class="tablewrap"><table>
+      <thead><tr><th>Agent</th><th>Event</th><th>Tier</th><th>Model</th><th>Confidence</th><th>Auto/Human</th></tr></thead>
+      <tbody>${runs.slice(0,40).map(runRow).join("")}</tbody></table></div>` : "No runs yet — emit an event above."}</div>`;
+}
+async function toggleAgent(id, on) {
+  await api(`/agents/${id}/${on?"enable":"disable"}`, {});
+  renderAgents();
+}
+async function emitEvent(btn) {
+  btn.disabled = true;
+  try {
+    const type = $("evtType").value;
+    const { runs } = await api("/agents/emit", { type, payload: { title: "demo story", from: "ui" } });
+    $("emitOut").className = "";
+    $("emitOut").innerHTML = runs.length
+      ? `<b>${runs.length} agents reacted</b> — cascade: ${runs.map(r=>`<span class="evtchip">${esc(r.agent_id)}</span>`).join(" → ")}`
+      : `No agent subscribes to <code>${esc(type)}</code>.`;
+  } catch (e) { $("emitOut").className = "err"; $("emitOut").textContent = e.message; }
+  finally { btn.disabled = false; }
+}
+
+// ---------- help ----------
+async function renderHelp() {
+  const guide = [
+    ["🚀 Getting started", [
+      ["Pick a project", "Use the <b>Project</b> selector in the top bar. Every page is scoped to the active project. Create more with <b>+ new project</b>, or manage them all from the <b>Projects</b> tab (activate, see client / status / created date)."],
+      ["Get data in", "Go to <b>Connectors</b> → ingest from Excel, or pull from Jira / Azure DevOps when configured. Or run <code>npm run demo:seed</code> for sample data across every dashboard."],
+      ["Read the story", "<b>Dashboard</b> is the at-a-glance view. <b>Executive</b> and <b>Meeting</b> assemble the full picture. Everything below explains the workflow behind each tab."],
+      ["Core vs Full Suite", "The <b>Core / Full Suite</b> switch (top bar) toggles scope. <b>Core</b> is the agile delivery suite — backlog, boards, sprints, releases, traceability. <b>Full Suite</b> adds the autonomous <b>AI Agents</b> layer (EDOS) on top of everything in Core. The choice is remembered per browser."],
+    ]],
+    ["⌨️ Navigate & ask", [
+      ["Command palette (⌘K)", "Press <code>⌘K</code> / <code>Ctrl+K</code> (or click the <b>⌘K</b> chip) to jump to any view by name, or type a question and hit ↵ to send it straight to the AI assistant."],
+      ["Ask AI (grounded)", "The floating assistant (bottom-right) answers questions about risk, releases, sprints, quality, forecast and traceability — grounded in this project's data, with evidence chips and a confidence score. It never invents state."],
+    ]],
+    ["📊 At a glance", [
+      ["Dashboard", "The delivery donut (done / in-progress / to-do), total story points, scope-creep %, baseline vs. grown items, and the register rollup (commitments, decisions, risks, follow-ups, review queue) — the fastest read on health."],
+    ]],
+    ["🔌 Connect & sync", [
+      ["Connectors", "See which integrations are live (Jira, Azure DevOps, Git/Repo), ingest work items, and pull commits/PRs to analyze. Env vars are shown per connector."],
+      ["Sync", "Turn manual ingestion into a loop: set a refresh interval, run a sync now, or <b>pause refresh</b> with a live countdown for demos. Recent runs are logged with added/changed counts."],
+      ["Work Items", "The full backlog table — key, type, title, status, sprint, assignee, points — filterable by status. Ingest an Excel file straight from this page."],
+      ["Boards", "Native ALM: one parameterized Kanban is every board (story / bug / task / epic / …). Pick a type, drag a card between columns to transition its state, quick-add with a parent, and open a card to see its traceability score and fields."],
+      ["Story Comments", "Every story with its status; expand a row to pull its latest comment thread live from the source connector."],
+    ]],
+    ["📈 Governance dashboards", [
+      ["Governance scorecard", "The flagship rollup — an overall /100 score and letter grade, weighted sub-scores (each cited or marked \"not scored\" when inputs are missing), plus DORA metrics (deployment frequency, lead time, change-failure rate, MTTR)."],
+      ["Sprint Health", "Velocity, WIP, blocked and aging stories, cycle time and a health score per sprint. Aging is based on real last-change, not sync time."],
+      ["Risk &amp; Forecast", "A deterministic risk score (each factor cites its number) plus a data-backed completion forecast. Forecast returns null + a note when there isn't enough velocity yet — never a guess."],
+      ["Quality", "Tech-debt (add / classify / resolve), code-review records, and coverage/complexity/duplication metrics. Post metrics from SonarQube/coverage via the form or API."],
+      ["Traceability", "The epic→feature→story→commit→PR→release chain, plus every broken link (unlinked stories, orphan commits, PRs with no story)."],
+      ["Git Governance", "Commit and PR hygiene: link coverage, orphan commits, conventional-commit %, reviewer coverage and open drafts — with a Git score. Empty until a repo is connected (Azure DevOps Git or <code>GIT_REPO_PATH</code>)."],
+      ["Scope", "Baseline vs. current scope, creep %, and silently-grown items. Add SOW baseline items to lock what was contracted."],
+      ["Status Reports", "Coverage by sprint and feature, overall rollup, and an LLM stakeholder narrative."],
+    ]],
+    ["🚀 Release management", [
+      ["Releases", "Plan a release, add stories to its scope, lock scope, and define readiness standards. The gate shows exactly what's blocking a ship."],
+      ["Executive", "One evidence-cited exec summary with a confidence score and recommended actions — assembled from every signal above."],
+      ["Meeting", "A standup/steering pack: done, in-progress, blockers, risks, scope changes, decisions, action items, and recent commits/PRs."],
+    ]],
+    ["🧠 AI & orchestration", [
+      ["Analyzer", "Paste an email, chat or meeting transcript. The two-pass verification gate extracts commitments, scope, decisions, risks and follow-ups — auto-applying at ≥98% confidence, routing the rest to the review queue."],
+      ["Registers", "The verified output of the Analyzer — commitments, scope, decisions, risks, follow-ups — plus the human review queue. Accept/reject low-confidence items here."],
+      ["Orchestrator", "The ADR-004 pipeline (Planner → Executor → Verifier → compose): run a governance sweep and see each domain function's artifact validated with confidence + evidence. Value-less outputs are rejected, not shipped."],
+      ["AI Agents (Full Suite / EDOS)", "An autonomous delivery org — agents across departments wired to an event bus, drawn as a radial org chart. Emit an event (e.g. <code>story.created</code>) and watch it cascade through every subscriber; toggle agents on/off. Every output passes the same verification gate, and external actions stay human-gated."],
+    ]],
+    ["🛠️ Admin", [
+      ["Backup", "Point-in-time SQLite snapshots (VACUUM INTO) with retention pruning and restore instructions. Admin-only when auth is on."],
+      ["Plugins", "Extensions loaded from the <code>/plugins</code> folder that register new domain functions into the Orchestrator — the ADR-007 seam. Errors are isolated per plugin."],
+      ["Sign in / tenants", "When <code>AUTH_ENABLED=true</code>, each tenant's data is isolated and mutations need a manager+ role. Create logins with <code>node scripts/create-admin.js</code> or Register in the login screen."],
+    ]],
+  ];
+  const auth = await api("/auth/me").catch(() => ({ authEnabled:false, user:null }));
+  const who = auth.user ? `Signed in as <b>${esc(auth.user.email)}</b> (${esc(auth.user.role)})` : (auth.authEnabled ? "Auth is on — sign in to use the app." : "Single-user mode (auth off).");
+  $("main").innerHTML = `
+    <h2>Help &amp; workflows</h2>
+    <div class="card"><div class="meta" style="font-size:14px">A quick guide to every tab and the workflow behind it. ${who}</div></div>
+    ${guide.map(([title, rows]) => `
+      <h2>${title}</h2>
+      <div class="card">
+        ${rows.map(([name, desc]) => `<div class="item"><b>${name}</b><div class="meta" style="font-size:13px;line-height:1.6;color:var(--dim)">${desc}</div></div>`).join("")}
+      </div>`).join("")}
+    <h2>Tips</h2>
+    <div class="card"><div class="item"><div class="meta" style="font-size:13px;line-height:1.7">
+      • Reports and narratives use the LLM — set <code>ANTHROPIC_API_KEY</code> on the server.<br>
+      • The whole app is local-first: dashboards read a local copy of your data, never a live API.<br>
+      • Nothing is fabricated — missing data is disclosed (empty states, notes) rather than invented.<br>
+      • Re-run <code>npm run demo:seed</code> anytime to refill the sample data.
+    </div></div></div>`;
+}
+
+// ---------- ⌘K command palette + AI assistant (global) ----------
+let palItems = [], palIdx = 0, palPrevFocus = null;
+function openPalette(){
+  palPrevFocus = document.activeElement;
+  $("cmdk").classList.add("open");
+  const inp = $("cmdkInput"); inp.value = ""; filterPalette(); inp.focus();
+}
+function closePalette(){
+  $("cmdk").classList.remove("open");
+  if (palPrevFocus && palPrevFocus.focus) palPrevFocus.focus();
+}
+function filterPalette(){
+  const q = $("cmdkInput").value.trim();
+  const ql = q.toLowerCase();
+  palItems = Object.entries(VIEWS).filter(visibleView)
+    .filter(([k,l]) => !ql || l.toLowerCase().includes(ql) || k.toLowerCase().includes(ql))
+    .map(([k,l]) => ({ type:"view", key:k, label:l }));
+  if (q) palItems.push({ type:"ask", query:q, label:`Ask AI: ${q}` });
+  palIdx = 0;
+  drawPalette();
+}
+function drawPalette(){
+  $("cmdkList").innerHTML = palItems.map((it,i) => it.type==="view"
+    ? `<div class="cmdk-row ${i===palIdx?"sel":""}" data-i="${i}" onclick="palActivate(${i})"><span class="ic">${ICONS[it.key]||"•"}</span>${esc(it.label)}<span class="sub">view</span></div>`
+    : `<div class="cmdk-row ${i===palIdx?"sel":""}" data-i="${i}" onclick="palActivate(${i})"><span class="ic">✨</span>${esc(it.label)}<span class="sub">enter ↵</span></div>`
+  ).join("") || `<div class="cmdk-row" style="color:var(--mute)">no matches</div>`;
+}
+function palActivate(i){
+  const it = palItems[i]; if (!it) return;
+  if (it.type==="view"){ closePalette(); nav(it.key); }
+  else { closePalette(); openAssistant(); $("aiInput").value = it.query; sendChat(); }
+}
+$("cmdkInput").addEventListener("input", filterPalette);
+$("cmdkInput").addEventListener("keydown", (e) => {
+  if (e.key==="ArrowDown"){ e.preventDefault(); palIdx = Math.min(palItems.length-1, palIdx+1); drawPalette(); }
+  else if (e.key==="ArrowUp"){ e.preventDefault(); palIdx = Math.max(0, palIdx-1); drawPalette(); }
+  else if (e.key==="Enter"){ e.preventDefault(); palActivate(palIdx); }
+  else if (e.key==="Escape"){ e.preventDefault(); closePalette(); }
+});
+
+let aiPrevFocus = null;
+function openAssistant(){ aiPrevFocus = document.activeElement; $("aiPanel").classList.add("open"); $("aiInput").focus(); }
+function closeAssistant(){ $("aiPanel").classList.remove("open"); if (aiPrevFocus && aiPrevFocus.focus) aiPrevFocus.focus(); }
+function toggleAssistant(){ $("aiPanel").classList.contains("open") ? closeAssistant() : openAssistant(); }
+function aiAppend(role, html){ const el = document.createElement("div"); el.className = "ai-msg "+role; el.innerHTML = html; const m = $("aiMsgs"); m.appendChild(el); m.scrollTop = m.scrollHeight; return el; }
+async function sendChat(){
+  const inp = $("aiInput"); const q = inp.value.trim(); if (!q) return;
+  inp.value = "";
+  aiAppend("user", esc(q));
+  const loading = aiAppend("bot", `<span class="empty">Thinking…</span>`);
+  try {
+    const j = await api("/copilot", { question: q });
+    const chips = (j.evidence||[]).map(e => `<span class="ai-chip">${esc(e)}</span>`).join("");
+    const action = j.action ? `<div class="ai-chips"><button class="ghost" style="padding:5px 13px" onclick="closeAssistant();nav('${esc(j.action.view)}')">${esc(j.action.label)} →</button></div>` : "";
+    loading.innerHTML = `${esc(j.answer)}${action}${chips?`<div class="ai-chips">${chips}</div>`:""}` +
+      `<div class="ai-conf">confidence ${esc(String(j.confidence ?? "—"))}% · ${esc(j.source||"grounded")}${j.note?" · "+esc(j.note):""}</div>`;
+  } catch (e) {
+    loading.innerHTML = `<span class="err">${esc(e.message)}</span>`;
+  }
+  $("aiMsgs").scrollTop = $("aiMsgs").scrollHeight;
+}
+
+// global ⌘K / Ctrl+K
+document.addEventListener("keydown", (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase()==="k"){
+    e.preventDefault();
+    $("cmdk").classList.contains("open") ? closePalette() : openPalette();
+  }
+});
+
+boot();
+</script>
+</body>
+</html>

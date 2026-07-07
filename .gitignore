@@ -1,0 +1,18 @@
+# dependencies
+node_modules/
+
+# secrets & local env  (never commit real keys)
+.env
+.env.*
+!.env.example
+
+# runtime data: SQLite store + backups (keep data/worktypes.json — it's source)
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/backups/
+backups/
+
+# os / editor cruft
+.DS_Store
+*.log

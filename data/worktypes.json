@@ -1,0 +1,37 @@
+{
+  "_note": "Native ALM work-item hierarchy AS DATA. Each type declares parents (allowed parent types — [] = top level), workflow (states; first is initial), category, icon, event (bus event emitted on create → wires AI agents), and fields (type-specific fields, stored in work_item.fields JSON). Adding a type or field is an edit here, not a schema/table. This is how ADO/Jira model work: one item, a type, configurable fields.",
+  "workflows": {
+    "default": ["new", "active", "resolved", "closed"],
+    "bug": ["new", "triaged", "in_progress", "fixed", "verified", "closed"],
+    "test_case": ["design", "ready", "active", "passed", "failed", "blocked"],
+    "delivery": ["planned", "in_progress", "validating", "done"]
+  },
+  "types": [
+    { "type": "portfolio", "category": "portfolio", "icon": "🗂️", "parents": [], "workflow": "default", "fields": ["strategic_objectives", "budget", "kpis", "okrs"] },
+    { "type": "program", "category": "portfolio", "icon": "📚", "parents": ["portfolio"], "workflow": "default", "fields": ["business_goals", "budget", "milestones"] },
+    { "type": "product", "category": "portfolio", "icon": "📦", "parents": ["program", "portfolio"], "workflow": "default", "fields": ["roadmap", "owner"] },
+    { "type": "project", "category": "portfolio", "icon": "🏗️", "parents": ["product", "program"], "workflow": "default", "fields": ["client", "start_date", "target_date"] },
+
+    { "type": "epic", "category": "plan", "icon": "🏔️", "parents": ["project", "product"], "workflow": "default", "fields": ["strategic_objective", "business_goal", "success_metrics", "kpis", "okrs", "budget", "cost", "milestones", "priority"] },
+    { "type": "capability", "category": "plan", "icon": "🧩", "parents": ["epic"], "workflow": "default", "fields": ["business_value"] },
+    { "type": "feature", "category": "plan", "icon": "✨", "parents": ["epic", "capability"], "workflow": "default", "fields": ["business_value", "acceptance_criteria", "wsjf", "rice", "moscow", "kano", "owner", "release", "sprint"] },
+    { "type": "story", "category": "work", "icon": "📄", "parents": ["feature"], "workflow": "default", "event": "story.created", "fields": ["persona", "goal", "benefit", "acceptance_criteria", "definition_of_ready", "definition_of_done", "story_points", "business_value", "components", "priority"] },
+    { "type": "task", "category": "work", "icon": "☑️", "parents": ["story", "bug", "spike"], "workflow": "default", "fields": ["original_estimate", "remaining", "actual", "checklist", "assignee"] },
+    { "type": "subtask", "category": "work", "icon": "▫️", "parents": ["task"], "workflow": "default", "fields": ["assignee"] },
+    { "type": "spike", "category": "work", "icon": "🔬", "parents": ["story", "feature"], "workflow": "default", "fields": ["question", "timebox"] },
+
+    { "type": "bug", "category": "quality", "icon": "🐞", "parents": ["story", "feature", "test_case"], "workflow": "bug", "event": "bug.created", "fields": ["severity", "environment", "reproduction_steps", "browser", "device", "stack_trace", "root_cause", "regression", "linked_test", "linked_release"] },
+    { "type": "technical_debt", "category": "quality", "icon": "🧱", "parents": ["story", "feature", "epic"], "workflow": "default", "fields": ["area", "effort", "severity"] },
+    { "type": "improvement", "category": "quality", "icon": "📈", "parents": ["feature", "epic"], "workflow": "default", "fields": ["business_value"] },
+    { "type": "risk", "category": "governance", "icon": "⚠️", "parents": ["epic", "feature", "project"], "workflow": "default", "fields": ["probability", "impact", "mitigation", "owner"] },
+    { "type": "issue", "category": "governance", "icon": "🚧", "parents": ["epic", "feature", "project"], "workflow": "default", "fields": ["owner", "due"] },
+
+    { "type": "test_plan", "category": "test", "icon": "🧪", "parents": ["release", "project"], "workflow": "default", "fields": ["objectives", "entry_criteria", "exit_criteria", "strategy", "environment", "owner"] },
+    { "type": "test_suite", "category": "test", "icon": "🗃️", "parents": ["test_plan", "test_suite"], "workflow": "default", "fields": ["suite_kind"] },
+    { "type": "test_case", "category": "test", "icon": "✅", "parents": ["test_suite"], "workflow": "test_case", "fields": ["preconditions", "steps", "expected", "test_data", "automation_status", "linked_story", "linked_requirement"] },
+
+    { "type": "release", "category": "delivery", "icon": "🚀", "parents": ["project", "product"], "workflow": "delivery", "fields": ["target_date", "scope_locked", "notes"] },
+    { "type": "deployment", "category": "delivery", "icon": "📤", "parents": ["release"], "workflow": "delivery", "fields": ["environment", "strategy", "artifact"] },
+    { "type": "production_validation", "category": "delivery", "icon": "🔎", "parents": ["deployment"], "workflow": "delivery", "fields": ["checks", "signoff"] }
+  ]
+}

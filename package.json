@@ -1,0 +1,22 @@
+{
+  "name": "delivery-brain",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Vaxoora — the AI-native agile delivery suite (Jira/Rally/ADO alternative): native ALM (epics→tests), boards, sprints, releases, a GitHub-link repo module, and a 98% verification gate.",
+  "scripts": {
+    "setup": "python3 setup/setup.py",
+    "start": "node --env-file-if-exists=.env server.js",
+    "buildstart": "node buildstart.js",
+    "demo:seed": "node --env-file-if-exists=.env demo/seed.js",
+    "demo:seed:healthcare": "node --env-file-if-exists=.env demo/seed-healthcare.js",
+    "demo:reset": "node demo/reset.js",
+    "test": "node test.js && node test-phase-a.js && node test-phase-b.js && node test-projects.js && node test-phase-e.js && node test-phase-m1.js && node test-phase-m2.js && node test-phase-m3.js && node test-phase-m4.js && node test-phase-m5.js && node test-phase-m6.js && node test-phase-m7.js && node test-phase-m8.js && node test-phase-m9.js && node test-phase-m10.js && node test-phase-m11.js && node test-phase-m12.js && node test-phase-m13.js && node test-phase-v2.js && node test-phase-alm.js && node test-github.js && node test-repos.js && node test-llm.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.68.0",
+    "better-sqlite3": "^11.8.0",
+    "exceljs": "^4.4.0",
+    "express": "^5.1.0"
+  }
+}

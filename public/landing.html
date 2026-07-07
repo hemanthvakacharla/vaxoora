@@ -1,0 +1,716 @@
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --ink:#f5f5f7; --surface:#FFFFFF; --surface-2:#fbfbfd; --raise:#FFFFFF;
+  --line:rgba(0,0,0,.08); --line-2:rgba(0,0,0,.16);
+  --text:#1d1d1f; --dim:#6e6e73; --mute:#86868b;
+  --accent:#0071e3; --accent-2:#0077ed; --glow:rgba(0,113,227,.18);
+  --ai:#5e5ce6; --warn:#b25000; --crit:#d70015;
+  --shadow:0 30px 60px -24px rgba(0,0,0,.12); --shadow-sm:0 10px 26px -14px rgba(0,0,0,.08);
+  --maxw:1180px; --pad:clamp(20px,5vw,40px);
+  --fs-hero:clamp(2.9rem,7.2vw,6.2rem); --fs-display:clamp(2rem,4.6vw,3.6rem);
+  --fs-h2:clamp(1.7rem,3.4vw,2.7rem); --fs-h3:1.3rem; --fs-body:clamp(1rem,1.15vw,1.12rem);
+  --fs-cap:.8rem;
+  --mono:"SF Mono",ui-monospace,"Cascadia Code",Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --ease:cubic-bezier(.28,.11,.32,1);
+}
+@media (prefers-color-scheme:dark){:root{
+  --ink:#000000; --surface:#1d1d1f; --surface-2:#161617; --raise:#2c2c2e;
+  --line:rgba(255,255,255,.1); --line-2:rgba(255,255,255,.18);
+  --text:#f5f5f7; --dim:#a1a1a6; --mute:#6e6e73;
+  --accent:#2997ff; --accent-2:#0071e3; --glow:rgba(41,151,255,.28);
+  --ai:#5e5ce6; --warn:#ff9f0a; --crit:#ff453a;
+  --shadow:0 24px 60px -20px rgba(0,0,0,.6); --shadow-sm:0 8px 24px -12px rgba(0,0,0,.5);
+}}
+:root[data-theme="dark"]{
+  --ink:#000000; --surface:#1d1d1f; --surface-2:#161617; --raise:#2c2c2e;
+  --line:rgba(255,255,255,.1); --line-2:rgba(255,255,255,.18);
+  --text:#f5f5f7; --dim:#a1a1a6; --mute:#6e6e73;
+  --accent:#2997ff; --accent-2:#0071e3; --glow:rgba(41,151,255,.28);
+  --ai:#5e5ce6; --warn:#ff9f0a; --crit:#ff453a;
+  --shadow:0 24px 60px -20px rgba(0,0,0,.6); --shadow-sm:0 8px 24px -12px rgba(0,0,0,.5);
+}
+:root[data-theme="light"]{
+  --ink:#f5f5f7; --surface:#FFFFFF; --surface-2:#fbfbfd; --raise:#FFFFFF;
+  --line:rgba(0,0,0,.08); --line-2:rgba(0,0,0,.16);
+  --text:#1d1d1f; --dim:#6e6e73; --mute:#86868b;
+  --accent:#0071e3; --accent-2:#0077ed; --glow:rgba(0,113,227,.18);
+  --ai:#5e5ce6; --warn:#b25000; --crit:#d70015;
+  --shadow:0 30px 60px -24px rgba(0,0,0,.12); --shadow-sm:0 10px 26px -14px rgba(0,0,0,.08);
+}
+
+/* ============ BASE ============ */
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--ink);color:var(--text);font-family:var(--sans);font-size:var(--fs-body);
+  line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--accent);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.wrap{max-width:var(--maxw);margin:0 auto;padding-inline:var(--pad)}
+.mono{font-family:var(--mono)}
+.eyebrow{font-family:var(--mono);font-size:var(--fs-cap);letter-spacing:.22em;text-transform:uppercase;
+  color:var(--accent);display:inline-flex;align-items:center;gap:.6em;font-weight:500}
+.eyebrow::before{content:"";width:22px;height:1px;background:var(--accent);opacity:.6}
+h1,h2,h3{text-wrap:balance;letter-spacing:-.025em;line-height:1.05;font-weight:600}
+p{text-wrap:pretty}
+.lead{font-size:clamp(1.05rem,1.7vw,1.35rem);color:var(--dim);max-width:60ch;line-height:1.55}
+.tnum{font-variant-numeric:tabular-nums}
+
+/* ============ NAV ============ */
+header.nav{position:sticky;top:0;z-index:100;border-bottom:1px solid transparent;transition:.4s var(--ease)}
+header.nav.scrolled{background:color-mix(in srgb,var(--ink) 72%,transparent);
+  backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-bottom-color:var(--line)}
+.nav .bar{display:flex;align-items:center;gap:28px;height:66px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:600;letter-spacing:-.02em;font-size:1.06rem}
+.brand .glyph{width:26px;height:26px;flex:none}
+.nav nav{display:flex;gap:26px;margin-left:14px}
+.nav nav a{color:var(--dim);font-size:.94rem;position:relative;padding:4px 0;transition:color .2s}
+.nav nav a::after{content:"";position:absolute;left:0;bottom:-2px;width:0;height:1.5px;background:var(--accent);transition:width .28s var(--ease)}
+.nav nav a:hover{color:var(--text)}.nav nav a:hover::after{width:100%}
+.nav .right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.iconbtn{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;
+  background:transparent;color:var(--dim);cursor:pointer;transition:.2s}
+.iconbtn:hover{color:var(--text);border-color:var(--line-2);background:var(--surface)}
+.btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--sans);font-size:.94rem;font-weight:500;
+  padding:10px 20px;border-radius:980px;cursor:pointer;border:1px solid transparent;transition:.25s var(--ease);white-space:nowrap}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-2)}
+.btn-ghost{border-color:var(--line-2);color:var(--accent);background:transparent}
+.btn-ghost:hover{border-color:var(--accent);background:var(--glow)}
+.btn-lg{padding:14px 28px;font-size:1rem}
+@media(max-width:840px){.nav nav{display:none}}
+
+/* ============ SECTION ============ */
+section{position:relative;padding-block:clamp(72px,11vw,148px)}
+.section-head{max-width:64ch}
+.section-head h2{font-size:var(--fs-h2);margin:18px 0 16px}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+[data-d="1"]{transition-delay:.08s}[data-d="2"]{transition-delay:.16s}[data-d="3"]{transition-delay:.24s}[data-d="4"]{transition-delay:.32s}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+/* ============ HERO ============ */
+.hero{padding-top:clamp(48px,8vw,96px);padding-bottom:clamp(60px,9vw,120px);overflow:hidden}
+#field{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:.55;pointer-events:none}
+.hero .wrap{position:relative;z-index:2}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(28px,4vw,64px);align-items:center}
+@media(max-width:920px){.hero-grid{grid-template-columns:1fr;gap:40px}}
+.hero h1{font-size:var(--fs-hero);margin:22px 0;font-weight:600}
+.hero h1 .grad{background:linear-gradient(120deg,var(--text) 30%,var(--accent));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero .lead{margin-bottom:32px}
+.hero .cta{display:flex;gap:14px;flex-wrap:wrap}
+.hero .metaline{margin-top:34px;display:flex;gap:26px;flex-wrap:wrap;font-family:var(--mono);font-size:.78rem;color:var(--mute);letter-spacing:.04em}
+.hero .metaline b{color:var(--dim);font-weight:500}
+.hero .metaline .dot{color:var(--accent)}
+
+/* instrument readout card */
+.readout{background:linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid var(--line-2);
+  border-radius:20px;padding:22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.readout::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(120% 80% at 100% 0,var(--glow),transparent 60%);opacity:.5;pointer-events:none}
+.readout .rhead{display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);
+  font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:16px}
+.readout .live{display:inline-flex;align-items:center;gap:7px;color:var(--accent)}
+.readout .live i{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 var(--glow);animation:pulse 2.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 var(--glow)}70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.insight{background:var(--ink);border:1px solid var(--line);border-radius:13px;padding:15px 16px;margin-bottom:14px}
+.insight .q{font-size:.8rem;color:var(--dim);margin-bottom:8px;font-family:var(--mono)}
+.insight .a{font-size:1.14rem;font-weight:600;letter-spacing:-.02em;line-height:1.3}
+.insight .a b{color:var(--accent)}
+.gaugerow{display:flex;align-items:center;gap:18px;margin-top:14px}
+.gauge{flex:none}
+.gauge circle.track{stroke:var(--line-2)}
+.gauge circle.val{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset 1.6s var(--ease)}
+.gauge text{fill:var(--text);font-family:var(--mono);font-weight:600}
+.evidence{font-family:var(--mono);font-size:.74rem;color:var(--mute);line-height:1.9}
+.evidence b{color:var(--dim);font-weight:500}
+.evidence .ok{color:var(--accent)}
+.verify{display:inline-flex;align-items:center;gap:7px;margin-top:14px;font-family:var(--mono);font-size:.72rem;
+  color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);
+  padding:5px 11px;border-radius:20px;letter-spacing:.06em}
+
+/* ============ LOGO / INTEGRATION STRIP ============ */
+.strip{border-block:1px solid var(--line);padding-block:clamp(40px,6vw,64px)}
+.strip .label{font-family:var(--mono);font-size:.74rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);text-align:center;margin-bottom:26px}
+.integ{display:flex;justify-content:center;align-items:center;gap:clamp(20px,5vw,56px);flex-wrap:wrap}
+.integ .node{display:flex;align-items:center;gap:10px;color:var(--dim);font-weight:550;font-size:1.02rem;
+  opacity:.8;transition:.3s;filter:grayscale(.3)}
+.integ .node:hover{opacity:1;color:var(--text);filter:none;transform:translateY(-2px)}
+.integ .node svg{width:24px;height:24px}
+
+/* ============ PILLARS ============ */
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:52px}
+@media(max-width:820px){.pillars{grid-template-columns:1fr}}
+.pillar{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:28px;transition:.35s var(--ease)}
+.pillar:hover{border-color:var(--line-2);transform:translateY(-4px);box-shadow:var(--shadow-sm)}
+.pillar .pi{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;margin-bottom:18px;
+  background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
+.pillar h3{font-size:1.24rem;margin-bottom:9px}
+.pillar p{color:var(--dim);font-size:.98rem}
+.pillar .k{font-family:var(--mono);font-size:.74rem;color:var(--mute);margin-top:14px;padding-top:14px;border-top:1px solid var(--line);letter-spacing:.03em}
+.pillar .k b{color:var(--accent);font-weight:600}
+
+/* ============ CAPABILITY GRID ============ */
+.caps{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin-top:52px}
+.cap{grid-column:span 2;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:26px;
+  position:relative;overflow:hidden;transition:.35s var(--ease)}
+.cap:hover{border-color:var(--line-2);box-shadow:var(--shadow-sm)}
+.cap.wide{grid-column:span 3}
+.cap .ci{font-family:var(--mono);font-size:.72rem;color:var(--accent);letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
+.cap h3{font-size:1.16rem;margin-bottom:8px}
+.cap p{color:var(--dim);font-size:.94rem}
+.cap .viz{margin-top:20px}
+@media(max-width:900px){.caps{grid-template-columns:1fr 1fr}.cap,.cap.wide{grid-column:span 1}}
+@media(max-width:560px){.caps{grid-template-columns:1fr}}
+
+/* svg viz shared */
+.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);transition:stroke-dashoffset 1.7s var(--ease)}
+.in .draw{stroke-dashoffset:0}
+.grow{transform:scaleY(0);transform-origin:bottom;transition:transform 1s var(--ease)}
+.in .grow{transform:scaleY(1)}
+@media (prefers-reduced-motion:reduce){.draw{stroke-dashoffset:0}.grow{transform:none}.gauge circle.val{transition:none}}
+
+/* ============ ORCHESTRATOR ============ */
+.orch{background:linear-gradient(180deg,var(--surface),var(--surface-2));border:1px solid var(--line-2);
+  border-radius:22px;padding:clamp(24px,4vw,44px);margin-top:52px;overflow:hidden}
+.flow{display:flex;align-items:stretch;gap:14px;flex-wrap:wrap;justify-content:center}
+.stage{flex:1;min-width:150px;background:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px;position:relative}
+.stage .st{font-family:var(--mono);font-size:.68rem;color:var(--mute);letter-spacing:.12em;text-transform:uppercase}
+.stage h4{font-size:1.02rem;margin:8px 0 6px;letter-spacing:-.01em}
+.stage p{font-size:.85rem;color:var(--dim)}
+.stage.verify-stage{border-color:color-mix(in srgb,var(--accent) 40%,transparent);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 20%,transparent),0 12px 30px -14px var(--glow)}
+.stage.verify-stage .st{color:var(--accent)}
+.arrow{align-self:center;color:var(--mute);flex:none}
+@media(max-width:760px){.arrow{transform:rotate(90deg)}}
+.reject{margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-family:var(--mono);font-size:.78rem}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:20px;border:1px solid var(--line);color:var(--dim)}
+.chip.pass{border-color:color-mix(in srgb,var(--accent) 34%,transparent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.chip.fail{border-color:color-mix(in srgb,var(--crit) 34%,transparent);color:var(--crit);background:color-mix(in srgb,var(--crit) 9%,transparent)}
+
+/* ============ DASHBOARD ============ */
+.dash{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;margin-top:52px}
+@media(max-width:860px){.dash{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px}
+.panel .ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.panel .ph h4{font-size:1rem;letter-spacing:-.01em}
+.panel .ph .tag{font-family:var(--mono);font-size:.7rem;color:var(--mute);letter-spacing:.08em}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.stat{background:var(--ink);border:1px solid var(--line);border-radius:13px;padding:15px}
+.stat .n{font-size:1.9rem;font-weight:650;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
+.stat .l{font-family:var(--mono);font-size:.68rem;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;margin-top:8px}
+.stat .n.acc{color:var(--accent)}.stat .n.warnc{color:var(--warn)}
+.legend{display:flex;gap:16px;margin-top:16px;font-family:var(--mono);font-size:.74rem;color:var(--dim);flex-wrap:wrap}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:middle}
+
+/* ============ GOVERNANCE GATE ============ */
+.gate{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center;margin-top:44px}
+@media(max-width:860px){.gate{grid-template-columns:1fr;gap:32px}}
+.checklist{list-style:none;display:flex;flex-direction:column;gap:12px}
+.checklist li{display:flex;align-items:center;gap:13px;background:var(--surface);border:1px solid var(--line);
+  border-radius:13px;padding:14px 16px;font-size:.96rem}
+.checklist li .ic{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:.7rem}
+.checklist li.ok .ic{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.checklist li.wait .ic{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.checklist li .meta{margin-left:auto;font-family:var(--mono);font-size:.74rem;color:var(--mute)}
+
+/* ============ SECURITY ============ */
+.sec-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:48px}
+@media(max-width:820px){.sec-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.sec-grid{grid-template-columns:1fr}}
+.sec{border:1px solid var(--line);border-radius:15px;padding:22px;background:var(--surface)}
+.sec .si{color:var(--accent);margin-bottom:14px}
+.sec h4{font-size:1rem;margin-bottom:7px}
+.sec p{font-size:.88rem;color:var(--dim)}
+
+/* ============ PRICING ============ */
+.price{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:52px}
+@media(max-width:860px){.price{grid-template-columns:1fr}}
+.tier{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:30px;display:flex;flex-direction:column;transition:.3s var(--ease)}
+.tier.feature{border-color:var(--accent);box-shadow:0 20px 50px -24px var(--glow);position:relative}
+.tier.feature::after{content:"Most adopted";position:absolute;top:18px;right:18px;font-family:var(--mono);font-size:.66rem;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 34%,transparent);padding:4px 9px;border-radius:20px}
+.tier .tn{font-family:var(--mono);font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.tier .tp{font-size:2.5rem;font-weight:650;letter-spacing:-.03em;margin:14px 0 4px}
+.tier .tp span{font-size:1rem;color:var(--mute);font-weight:400}
+.tier .td{color:var(--dim);font-size:.92rem;margin-bottom:20px;min-height:40px}
+.tier ul{list-style:none;display:flex;flex-direction:column;gap:11px;margin-bottom:26px;flex:1}
+.tier li{display:flex;gap:10px;font-size:.92rem;color:var(--dim)}
+.tier li svg{color:var(--accent);flex:none;margin-top:3px}
+.tier .btn{justify-content:center;width:100%}
+
+/* ============ CTA ============ */
+.finale{text-align:center;background:
+  radial-gradient(120% 130% at 50% 0,color-mix(in srgb,var(--accent) 12%,transparent),transparent 55%);
+  border-top:1px solid var(--line)}
+.finale h2{font-size:clamp(2.1rem,5vw,3.6rem);margin-bottom:20px}
+.finale .lead{margin:0 auto 34px}
+.finale .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+
+/* ============ FOOTER ============ */
+footer{border-top:1px solid var(--line);padding-block:60px 40px;background:var(--surface)}
+.fgrid{display:grid;grid-template-columns:1.6fr repeat(4,1fr);gap:30px}
+@media(max-width:820px){.fgrid{grid-template-columns:1fr 1fr}}
+.fcol h5{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:16px}
+.fcol a{display:block;color:var(--dim);font-size:.9rem;padding:5px 0;transition:color .2s}
+.fcol a:hover{color:var(--accent)}
+.fabout{max-width:34ch}
+.fabout p{color:var(--dim);font-size:.9rem;margin:14px 0}
+.fbot{display:flex;justify-content:space-between;align-items:center;margin-top:44px;padding-top:26px;border-top:1px solid var(--line);
+  font-family:var(--mono);font-size:.76rem;color:var(--mute);flex-wrap:wrap;gap:12px}
+</style>
+
+<header class="nav" id="nav">
+  <div class="wrap bar">
+    <a class="brand" href="#top" aria-label="Vaxoora home">
+      <svg class="glyph" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30" rx="8" stroke="var(--accent)" stroke-width="1.5"/>
+        <path d="M8 20c3-9 5-9 8 0s5 9 8 0" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="16" cy="16" r="2.4" fill="var(--accent)"/>
+      </svg>
+      Vaxoora
+    </a>
+    <nav aria-label="Primary">
+      <a href="#platform">Platform</a>
+      <a href="#agents">AI Agents</a>
+      <a href="#intelligence">Intelligence</a>
+      <a href="#security">Security</a>
+      <a href="#pricing">Pricing</a>
+    </nav>
+    <div class="right">
+      <button class="iconbtn" id="theme" aria-label="Toggle color theme">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19" stroke-linecap="round"/></svg>
+      </button>
+      <a class="btn btn-ghost" href="/app">Sign in</a>
+      <a class="btn btn-primary" href="/app">Open app →</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<!-- ================= HERO ================= -->
+<section class="hero" aria-label="Introduction">
+  <canvas id="field" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="hero-grid">
+      <div class="reveal in">
+        <span class="eyebrow">The AI-native agile delivery suite</span>
+        <h1>Plan, ship, and <span class="grad">prove&nbsp;it.</span></h1>
+        <p class="lead">Vaxoora is the agile delivery suite that runs your work end to end — epics to features to stories to tasks to tests to release — with AI that drafts, estimates, and traces every item and cites its evidence. The Jira, Rally, and Azure DevOps alternative, built AI-native from the first click. No guesses. No hallucinations.</p>
+        <div class="cta">
+          <a class="btn btn-primary btn-lg" href="#demo">Book a demo</a>
+          <a class="btn btn-ghost btn-lg" href="#platform">See the platform →</a>
+        </div>
+        <div class="metaline">
+          <span><b>Local-first</b> — analyzes your data, never live-guesses</span>
+          <span class="dot">•</span>
+          <span><b>≥98%</b> verified auto-apply</span>
+          <span class="dot">•</span>
+          <span><b>Every claim</b> cited</span>
+        </div>
+      </div>
+
+      <!-- instrument readout -->
+      <div class="readout reveal in" data-d="1" role="img" aria-label="Live delivery readout: release 4.2 ready in 6 days, verified at 98% confidence from 214 commits, 38 stories and 12 checks">
+        <div class="rhead"><span>Delivery readout</span><span class="live"><i></i>live</span></div>
+        <div class="insight">
+          <div class="q mono">Q — Is release 4.2 ready?</div>
+          <div class="a">Ready in <b>6 days</b>. Two required checks still open.</div>
+        </div>
+        <div class="gaugerow">
+          <svg class="gauge" id="gauge" width="96" height="96" viewBox="0 0 96 96" aria-hidden="true">
+            <circle class="track" cx="48" cy="48" r="40" fill="none" stroke-width="8"/>
+            <circle class="val" cx="48" cy="48" r="40" fill="none" stroke-width="8"
+              transform="rotate(-90 48 48)" stroke-dasharray="251.3" stroke-dashoffset="251.3" id="gval"/>
+            <text x="48" y="52" text-anchor="middle" font-size="20" id="gtxt">0%</text>
+          </svg>
+          <div class="evidence">
+            <div><span class="ok">✓ verified</span> · pass 2 of 2</div>
+            <div><b>evidence</b> 214 commits · 38 stories</div>
+            <div><b>checks</b> 10 / 12 passing</div>
+            <div class="verify">▲ confidence gate — auto-applied at ≥98%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= INTEGRATION STRIP ================= -->
+<div class="strip">
+  <div class="wrap">
+    <div class="label">Import from the tools you're replacing — connect the code you already ship</div>
+    <div class="integ reveal">
+      <span class="node"><svg viewBox="0 0 24 24" fill="none" stroke="#4A9FE8" stroke-width="1.8" aria-hidden="true"><path d="M3 12l6-8 12 4-9 12z" stroke-linejoin="round"/></svg>Azure DevOps</span>
+      <span class="node"><svg viewBox="0 0 24 24" fill="none" stroke="#4A80E8" stroke-width="1.8" aria-hidden="true"><path d="M20 4v10a6 6 0 0 1-6 6H8" stroke-linecap="round"/><path d="M11 17l-3 3 3 3" stroke-linecap="round" stroke-linejoin="round"/></svg>Jira</span>
+      <span class="node"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 21c0-3 .5-4-1-5.5 3 0 5-1 5-5a3.5 3.5 0 0 0-1-2.5c.3-1 .3-2 0-3 0 0-1 0-2.5 1.2a11 11 0 0 0-5 0C4.5 3 3.5 3 3.5 3c-.3 1-.3 2 0 3A3.5 3.5 0 0 0 2.5 8.5" stroke-linecap="round" stroke-linejoin="round"/></svg>GitHub</span>
+      <span class="node"><svg viewBox="0 0 24 24" fill="none" stroke="#E8703A" stroke-width="1.8" aria-hidden="true"><path d="M12 21l-4-12h8z" stroke-linejoin="round"/><path d="M12 21L3 9h5M12 21l9-12h-5" stroke-linejoin="round"/></svg>GitLab</span>
+      <span class="node"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6" cy="6" r="2.4"/><circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="12" r="2.4"/><path d="M8 6h4a4 4 0 0 1 4 4M8 18h4a4 4 0 0 0 4-4"/></svg>CI / CD</span>
+    </div>
+  </div>
+</div>
+
+<!-- ================= THESIS / WHY ================= -->
+<section id="why" aria-label="Why Vaxoora">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">The difference</span>
+      <h2>Most AI tools guess. Ours shows its work.</h2>
+      <p class="lead">A delivery tool is only useful if the team trusts its numbers. So every estimate, status, and readiness call Vaxoora makes is grounded in your real data, checked by a second model, and shipped with the evidence and a confidence score attached.</p>
+    </div>
+    <div class="pillars">
+      <div class="pillar reveal" data-d="1">
+        <div class="pi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7"/><ellipse cx="12" cy="7" rx="8" ry="3"/></svg></div>
+        <h3>Grounded</h3>
+        <p>Metrics run against a local copy of your delivery data — never a live guess against an API. Reproducible, offline, historical.</p>
+        <div class="k">local-first · <b>0</b> fabricated fields</div>
+      </div>
+      <div class="pillar reveal" data-d="2">
+        <div class="pi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-3 8-7 10-4-2-7-5.6-7-10V6z"/><path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>Verified</h3>
+        <p>Every AI output passes a two-pass gate. A second model can only lower confidence — never inflate it. Below the bar, it routes to a human.</p>
+        <div class="k">≥98% auto-apply · <b>&lt;90%</b> to review</div>
+      </div>
+      <div class="pillar reveal" data-d="3">
+        <div class="pi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 7h8M9 12h8M9 17h5" stroke-linecap="round"/><path d="M5 7h.01M5 12h.01M5 17h.01" stroke-linecap="round"/></svg></div>
+        <h3>Cited</h3>
+        <p>Open any insight and trace it to the commits, stories and checks it came from. Traceability you can defend in an audit, not just a dashboard.</p>
+        <div class="k">every claim → <b>evidence</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PLATFORM CAPABILITIES ================= -->
+<section id="platform" aria-label="Platform capabilities">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">The platform</span>
+      <h2>One system, from backlog to production.</h2>
+      <p class="lead">Backlog and boards, sprints, traceability, risk, quality and release readiness — planned in one place, connected to each other, and explained in plain language.</p>
+    </div>
+    <div class="caps">
+      <!-- Traceability -->
+      <article class="cap wide reveal" data-d="1">
+        <div class="ci">Traceability</div>
+        <h3>Epic to production, unbroken.</h3>
+        <p>Follow every requirement through story, commit, PR, build and release — and get alerted the moment a link breaks.</p>
+        <div class="viz">
+          <svg viewBox="0 0 320 70" width="100%" height="70" fill="none" aria-hidden="true" style="--len:300">
+            <path class="draw" d="M8 35h40" stroke="var(--accent)" stroke-width="2"/>
+            <path class="draw" d="M100 35h44" stroke="var(--accent)" stroke-width="2" style="--len:44;transition-delay:.2s"/>
+            <path class="draw" d="M196 35h44" stroke="var(--accent)" stroke-width="2" style="--len:44;transition-delay:.4s"/>
+            <path class="draw" d="M264 35h20" stroke="var(--crit)" stroke-width="2" stroke-dasharray="4 4" style="--len:20;transition-delay:.6s"/>
+            <g font-family="var(--mono)" font-size="9" fill="var(--dim)">
+              <circle cx="74" cy="35" r="15" fill="var(--surface-2)" stroke="var(--line-2)"/><text x="74" y="38" text-anchor="middle">Epic</text>
+              <circle cx="170" cy="35" r="15" fill="var(--surface-2)" stroke="var(--line-2)"/><text x="170" y="38" text-anchor="middle">Story</text>
+              <circle cx="254" cy="35" r="15" fill="var(--surface-2)" stroke="var(--line-2)"/><text x="254" y="38" text-anchor="middle">PR</text>
+              <circle cx="300" cy="35" r="14" fill="none" stroke="var(--crit)" stroke-dasharray="3 3"/><text x="300" y="38" text-anchor="middle" fill="var(--crit)">gap</text>
+            </g>
+          </svg>
+        </div>
+      </article>
+      <!-- Sprint health -->
+      <article class="cap wide reveal" data-d="2">
+        <div class="ci">Sprint health</div>
+        <h3>Know a sprint is slipping first.</h3>
+        <p>Velocity, WIP, cycle time and aging — with a single health score and the stalled stories called out by name.</p>
+        <div class="viz">
+          <svg viewBox="0 0 320 70" width="100%" height="70" fill="none" aria-hidden="true">
+            <g stroke="var(--line)" stroke-width="1"><path d="M8 60h304"/></g>
+            <g fill="var(--accent)" opacity=".85">
+              <rect class="grow" x="20" y="30" width="26" height="30" rx="3" style="transition-delay:.05s"/>
+              <rect class="grow" x="60" y="20" width="26" height="40" rx="3" style="transition-delay:.15s"/>
+              <rect class="grow" x="100" y="34" width="26" height="26" rx="3" style="transition-delay:.25s"/>
+              <rect class="grow" x="140" y="14" width="26" height="46" rx="3" style="transition-delay:.35s"/>
+            </g>
+            <g fill="var(--warn)" opacity=".8">
+              <rect class="grow" x="180" y="40" width="26" height="20" rx="3" style="transition-delay:.45s"/>
+              <rect class="grow" x="220" y="46" width="26" height="14" rx="3" style="transition-delay:.55s"/>
+            </g>
+            <path class="draw" d="M20 34C70 22 150 12 258 44" stroke="var(--text)" stroke-width="1.5" opacity=".4" style="--len:280;transition-delay:.5s"/>
+          </svg>
+        </div>
+      </article>
+      <!-- Risk -->
+      <article class="cap reveal" data-d="1">
+        <div class="ci">Risk &amp; forecast</div>
+        <h3>Delivery dates you can defend.</h3>
+        <p>A live risk score and a data-backed completion forecast — with the drivers named.</p>
+      </article>
+      <!-- Quality -->
+      <article class="cap reveal" data-d="2">
+        <div class="ci">Code quality</div>
+        <h3>Debt, coverage, reviews.</h3>
+        <p>Engineering health tracked next to delivery, not in a silo.</p>
+      </article>
+      <!-- Release -->
+      <article class="cap reveal" data-d="3">
+        <div class="ci">Release management</div>
+        <h3>A gate, not a gut call.</h3>
+        <p>Ship when the checks pass — with a readiness score to back it.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= AI AGENTS / ORCHESTRATOR ================= -->
+<section id="agents" aria-label="AI agents">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">AI agents</span>
+      <h2>A hierarchy of agents — with a verifier that can say no.</h2>
+      <p class="lead">Vaxoora doesn't run one model and hope. It plans, executes, then verifies. Any output without evidence is rejected before it ever reaches a report.</p>
+    </div>
+    <div class="orch reveal" data-d="1">
+      <div class="flow">
+        <div class="stage"><div class="st">01 · Orchestrator</div><h4>Frames the question</h4><p>Routes work to the agents that can answer it.</p></div>
+        <span class="arrow"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <div class="stage"><div class="st">02 · Executor</div><h4>Gathers evidence</h4><p>Deterministic metrics over your local data.</p></div>
+        <span class="arrow"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <div class="stage verify-stage"><div class="st">03 · Verifier</div><h4>Checks &amp; scores</h4><p>Confirms every claim has evidence. Assigns confidence.</p></div>
+      </div>
+      <div class="reject">
+        <span class="chip pass"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>“Risk score 52 — 214 commits, 38 stories”</span>
+        <span class="chip fail"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg>“Looks roughly on track” — rejected, no evidence</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= INTELLIGENCE / DASHBOARD ================= -->
+<section id="intelligence" aria-label="Engineering intelligence">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Engineering intelligence</span>
+      <h2>The whole program, one honest surface.</h2>
+      <p class="lead">Executive readouts, sprint analytics and release status — assembled from the same verified data, so the boardroom number and the standup number finally agree.</p>
+    </div>
+    <div class="dash">
+      <div class="panel reveal" data-d="1">
+        <div class="ph"><h4>Delivery status</h4><span class="tag">updated live</span></div>
+        <div class="statgrid">
+          <div class="stat"><div class="n tnum" data-count="74">0</div><div class="l">Story points</div></div>
+          <div class="stat"><div class="n acc tnum" data-count="86" data-suffix="%">0</div><div class="l">Quality</div></div>
+          <div class="stat"><div class="n warnc tnum" data-count="52">0</div><div class="l">Risk score</div></div>
+        </div>
+        <div style="margin-top:16px">
+          <svg viewBox="0 0 300 96" width="100%" height="96" fill="none" aria-hidden="true">
+            <g stroke="var(--line)"><path d="M0 24h300M0 48h300M0 72h300"/></g>
+            <path class="draw" d="M0 78C40 70 70 60 110 54s60 4 90-14 70-30 100-38" stroke="var(--accent)" stroke-width="2.5" style="--len:340"/>
+            <path d="M0 78C40 70 70 60 110 54s60 4 90-14 70-30 100-38" stroke="none" fill="url(#g)" opacity=".18" transform="translate(0 0)"/>
+            <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+            <circle cx="300" cy="40" r="4" fill="var(--accent)"/>
+          </svg>
+        </div>
+        <div class="legend"><span><i style="background:var(--accent)"></i>Burn-up</span><span><i style="background:var(--warn)"></i>At-risk</span><span><i style="background:var(--mute)"></i>Baseline</span></div>
+      </div>
+      <div class="panel reveal" data-d="2">
+        <div class="ph"><h4>Executive summary</h4><span class="tag">confidence 90%</span></div>
+        <div class="insight" style="margin-bottom:12px">
+          <div class="a" style="font-size:1.02rem">Loyalty v1.0 is <b style="color:var(--accent)">6% complete</b> and trending to a 3-week slip.</div>
+        </div>
+        <ul class="checklist" style="gap:9px">
+          <li class="wait"><span class="ic">!</span>Re-baseline scope with client<span class="meta">creep 34%</span></li>
+          <li class="wait"><span class="ic">!</span>Unblock 1 blocked story<span class="meta">S2</span></li>
+          <li class="ok"><span class="ic">✓</span>Coverage above target<span class="meta">68%</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RELEASE GOVERNANCE ================= -->
+<section aria-label="Release management">
+  <div class="wrap">
+    <div class="gate">
+      <div class="reveal">
+        <span class="eyebrow">Release management</span>
+        <h2 style="font-size:var(--fs-h2);margin:16px 0">Ship on proof, not pressure.</h2>
+        <p class="lead">A release passes the gate only when its stories are done, its required checks are met and its scope is locked. The score tells you exactly what's holding it back.</p>
+      </div>
+      <div class="reveal" data-d="1">
+        <ul class="checklist">
+          <li class="ok"><span class="ic">✓</span>Scope locked<span class="meta">signed</span></li>
+          <li class="ok"><span class="ic">✓</span>Stories complete<span class="meta">4 / 4</span></li>
+          <li class="wait"><span class="ic">!</span>Security review<span class="meta">required</span></li>
+          <li class="wait"><span class="ic">!</span>Load test passed<span class="meta">required</span></li>
+          <li class="ok"><span class="ic">✓</span>Runbook published<span class="meta">done</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SECURITY ================= -->
+<section id="security" aria-label="Security and trust">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Security &amp; trust</span>
+      <h2>Enterprise-grade by default.</h2>
+      <p class="lead">Your delivery data is sensitive. Vaxoora is built to keep it isolated, access it by least privilege and never make anything up.</p>
+    </div>
+    <div class="sec-grid">
+      <div class="sec reveal" data-d="1"><div class="si"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div><h4>Tenant isolation</h4><p>Every organization's data is partitioned at the query layer. No shared state, no leaks.</p></div>
+      <div class="sec reveal" data-d="2"><div class="si"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></div><h4>Role-based access</h4><p>Least-privilege by role. Mutations and external actions always require a human.</p></div>
+      <div class="sec reveal" data-d="3"><div class="si"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-3 8-7 10-4-2-7-5.6-7-10V6z"/></svg></div><h4>No fabrication</h4><p>Missing data is disclosed, never invented. An unverifiable claim is dropped, not shipped.</p></div>
+      <div class="sec reveal" data-d="4"><div class="si"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4h16v6H4zM4 14h16v6H4z"/><path d="M8 7h.01M8 17h.01" stroke-linecap="round"/></svg></div><h4>Backup &amp; audit</h4><p>Point-in-time snapshots and a full provenance trail for every decision.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PRICING ================= -->
+<section id="pricing" aria-label="Pricing">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Pricing</span>
+      <h2>Priced for the whole engineering org.</h2>
+      <p class="lead">Start with one program. Scale to the portfolio. Every plan includes the verification gate — trust isn't an upsell.</p>
+    </div>
+    <div class="price">
+      <div class="tier reveal" data-d="1">
+        <div class="tn">Team</div>
+        <div class="tp">$0<span> / start free</span></div>
+        <div class="td">One project, the full delivery engine, run locally.</div>
+        <ul>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>Traceability &amp; sprint health</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>Excel, Jira &amp; Azure DevOps</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>Verification gate included</li>
+        </ul>
+        <a class="btn btn-ghost" href="#demo">Get started</a>
+      </div>
+      <div class="tier feature reveal" data-d="2">
+        <div class="tn">Business</div>
+        <div class="tp">$18<span> / seat / mo</span></div>
+        <div class="td">Multi-project, live connectors, risk &amp; forecast, executive reporting.</div>
+        <ul>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>Everything in Team</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>GitHub, GitLab &amp; CI/CD</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>Risk, forecast &amp; release gates</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>SSO &amp; role-based access</li>
+        </ul>
+        <a class="btn btn-primary" href="#demo">Book a demo</a>
+      </div>
+      <div class="tier reveal" data-d="3">
+        <div class="tn">Enterprise</div>
+        <div class="tp">Custom</div>
+        <div class="td">Portfolio management, tenant isolation, plugins and dedicated support.</div>
+        <ul>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>Everything in Business</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>Multi-tenant &amp; audit log</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>Custom agents &amp; plugin SDK</li>
+        </ul>
+        <a class="btn btn-ghost" href="#demo">Talk to sales</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINALE ================= -->
+<section class="finale" id="demo" aria-label="Get started">
+  <div class="wrap reveal">
+    <span class="eyebrow" style="justify-content:center">Get started</span>
+    <h2>Run your first sprint, proven.</h2>
+    <p class="lead">Spin up a project, plan a sprint, and ship it with the evidence attached — all in an afternoon.</p>
+    <div class="cta">
+      <a class="btn btn-primary btn-lg" href="#demo">Book a demo</a>
+      <a class="btn btn-ghost btn-lg" href="#platform">Explore the platform</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer aria-label="Footer">
+  <div class="wrap">
+    <div class="fgrid">
+      <div class="fcol fabout">
+        <a class="brand" href="#top" aria-label="Vaxoora">
+          <svg class="glyph" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8" stroke="var(--accent)" stroke-width="1.5"/><path d="M8 20c3-9 5-9 8 0s5 9 8 0" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="16" r="2.4" fill="var(--accent)"/></svg>
+          Vaxoora
+        </a>
+        <p>The AI-native agile delivery suite. Plan, ship, prove.</p>
+      </div>
+      <div class="fcol"><h5>Platform</h5><a href="#platform">Overview</a><a href="#agents">AI Agents</a><a href="#intelligence">Intelligence</a><a href="#pricing">Pricing</a></div>
+      <div class="fcol"><h5>Resources</h5><a href="#">Documentation</a><a href="#">Architecture</a><a href="#">Changelog</a><a href="#">Status</a></div>
+      <div class="fcol"><h5>Company</h5><a href="#">About</a><a href="#">Careers</a><a href="#">Blog</a><a href="#">Contact</a></div>
+      <div class="fcol"><h5>Legal</h5><a href="#security">Security</a><a href="#">Privacy</a><a href="#">Terms</a><a href="#">DPA</a></div>
+    </div>
+    <div class="fbot">
+      <span>© 2026 Vaxoora — built to be proven.</span>
+      <span>Grounded · Verified · Cited</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+  // ---- theme toggle ----
+  var root=document.documentElement, tbtn=document.getElementById('theme');
+  tbtn.addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+    root.setAttribute('data-theme',cur==='dark'?'light':'dark');
+  });
+
+  // ---- nav scroll state ----
+  var nav=document.getElementById('nav');
+  addEventListener('scroll',function(){nav.classList.toggle('scrolled',scrollY>12);},{passive:true});
+
+  // ---- reveals + triggered animations ----
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(!e.isIntersecting) return;
+      e.target.classList.add('in');
+      if(e.target.dataset.count!==undefined) count(e.target);
+      if(e.target.id==='gauge'||e.target.querySelector&&e.target.querySelector('#gauge')) {}
+      io.unobserve(e.target);
+    });
+  },{threshold:.2,rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.reveal,[data-count]').forEach(function(el){io.observe(el);});
+
+  // ---- gauge (hero) ----
+  var gv=document.getElementById('gval'),gt=document.getElementById('gtxt');
+  function runGauge(){
+    var pct=98, C=251.3;
+    if(reduce){gv.style.transition='none';}
+    gv.style.strokeDashoffset=(C*(1-pct/100)).toFixed(1);
+    var s=reduce?pct:0, step=function(){s+=2; if(s>=pct)s=pct; gt.textContent=s+'%'; if(s<pct)requestAnimationFrame(step);};
+    step();
+  }
+  var gio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){runGauge();gio.disconnect();}});},{threshold:.4});
+  gio.observe(document.getElementById('gauge'));
+
+  // ---- number counters ----
+  function count(el){
+    var end=+el.dataset.count, suf=el.dataset.suffix||'', t0=null, dur=1200;
+    if(reduce){el.textContent=end+suf;return;}
+    function tick(t){if(!t0)t0=t;var p=Math.min((t-t0)/dur,1);var e=1-Math.pow(1-p,3);el.textContent=Math.round(end*e)+suf;if(p<1)requestAnimationFrame(tick);}
+    requestAnimationFrame(tick);
+  }
+
+  // ---- hero signal field (canvas) ----
+  var cv=document.getElementById('field');
+  if(cv && !reduce){
+    var ctx=cv.getContext('2d'), W,H,pts,DPR=Math.min(devicePixelRatio||1,2);
+    function acc(){return getComputedStyle(root).getPropertyValue('--accent').trim()||'#0071e3';}
+    function size(){W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
+      var n=Math.min(46,Math.round(W/26));pts=[];for(var i=0;i<n;i++)pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25});}
+    size();addEventListener('resize',size);
+    (function loop(){
+      ctx.clearRect(0,0,W,H);var A=acc();
+      for(var i=0;i<pts.length;i++){var p=pts[i];p.x+=p.vx;p.y+=p.vy;
+        if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;}
+      for(var i=0;i<pts.length;i++)for(var j=i+1;j<pts.length;j++){
+        var a=pts[i],b=pts[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);
+        if(d<118){ctx.strokeStyle=A;ctx.globalAlpha=(1-d/118)*.16;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}
+      ctx.globalAlpha=.7;ctx.fillStyle=A;
+      for(var i=0;i<pts.length;i++){ctx.beginPath();ctx.arc(pts[i].x,pts[i].y,1.3,0,7);ctx.fill();}
+      ctx.globalAlpha=1;requestAnimationFrame(loop);
+    })();
+  }
+})();
+</script>
